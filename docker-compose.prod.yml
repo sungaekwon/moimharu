@@ -1,0 +1,51 @@
+# =====================================================================
+# docker-compose.prod.yml : ★ 서버(43.200.15.96)용 — 앱 컨테이너 하나만
+# [추가]2026.12.16권성애
+#
+#   인터넷 ─443─▶ [bustour-nginx] ─http://moimharu-app:8283─▶ [moimharu-app] ─mysql:3306─▶ [bustour-mysql]
+#
+# ★ Nginx · MySQL · certbot 은 bustour 의 docker-compose.yml 에 있다
+#   → 이 앱은 bustour 네트워크(bustour_default)에 들어가서 그것들을 같이 쓴다
+#   → bustour 를 docker compose down 하면 이 앱도 접속이 안 된다 (Nginx · MySQL 이 꺼지므로)
+#
+# 서버의 ~/moimharu 폴더에서 (파일 이름을 -f 로 꼭 지정)
+#   docker compose -f docker-compose.prod.yml pull       최신 이미지 받기
+#   docker compose -f docker-compose.prod.yml up -d      켜기
+#   docker compose -f docker-compose.prod.yml logs -f app
+#   docker compose -f docker-compose.prod.yml down       이 앱만 끄기 (bustour · DB 는 영향 없음)
+# =====================================================================
+
+name: moimharu
+
+services:
+  app:
+    image: ${APP_IMAGE}                 # 예) ghcr.io/sungaekwon/moimharu:latest (.env)
+    container_name: moimharu-app
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      # DB: bustour 네트워크 안의 MySQL 서비스 이름이 "mysql" (localhost 아님!)
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: moimharu
+      DB_USERNAME: ${DB_USERNAME}       # moimharu (moimharu.* 에만 권한)
+      DB_PASSWORD: ${DB_PASSWORD}
+      # 웹 푸시 VAPID (개인키는 .env 에만, 깃에 올리지 않음)
+      PUSH_VAPID_PUBLIC_KEY: ${PUSH_VAPID_PUBLIC_KEY}
+      PUSH_VAPID_PRIVATE_KEY: ${PUSH_VAPID_PRIVATE_KEY}
+      # 2GB 서버에 bustour 와 같이 있으므로 힙 상한을 작게 (Dockerfile 기본값과 같음, 바꿀 때 여기서)
+      JAVA_OPTS: "-Xms128m -Xmx320m -Duser.timezone=Asia/Seoul"
+      TZ: Asia/Seoul
+    expose:
+      - "8283"                          # bustour-app 은 8282 → 겹치지 않게 8283
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# bustour 가 만든 네트워크에 들어감 (이 파일에서 새로 만들지 않음)
+networks:
+  default:
+    name: bustour_default
+    external: true

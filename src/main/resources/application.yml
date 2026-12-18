@@ -1,0 +1,23 @@
+# =====================================================================
+# application.yml : 공통 설정 (local · prod 둘 다 먼저 읽음)
+# [추가]2026.12.16권성애
+#   local = application-local.yml (내 PC, 깃 제외) / prod = application-prod.yml (서버, 값은 .env)
+# =====================================================================
+
+spring:
+  application:
+    name: moimharu
+  profiles:
+    default: local              # 프로필을 따로 안 주면 local (서버는 SPRING_PROFILES_ACTIVE=prod)
+  jpa:
+    open-in-view: false         # 컨트롤러까지 DB 연결을 붙잡지 않음 (커넥션 풀 5개를 아끼려고)
+    properties:
+      hibernate:
+        format_sql: true
+
+# 웹 푸시 VAPID
+#   subject : 푸시 서비스(구글 · 애플)가 연락할 주소. 비밀 아님 → 공통에 둠
+#   public-key · private-key : local · prod 파일에서 채움
+push:
+  vapid:
+    subject: mailto:kwonsungae88@gmail.com

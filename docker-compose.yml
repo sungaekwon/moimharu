@@ -1,0 +1,44 @@
+# =====================================================================
+# docker-compose.yml : ★ 내 PC 개발용 — MySQL 만 띄운다
+# [추가]2026.12.16권성애
+#
+#   내 PC 스프링부트(8080) ──localhost:3305──▶ [moimharu-mysql-local] (컨테이너 안은 3306)
+#
+# ★ 서버용은 docker-compose.prod.yml (이 파일은 서버에서 쓰지 않음)
+# ★ 포트: bustour 로컬 MySQL = 3307, moim-haru 로컬 MySQL = 3305 (둘 다 같이 띄워도 충돌 없음)
+#
+# 자주 쓰는 명령 (프로젝트 폴더에서)
+#   docker compose up -d        MySQL 켜기
+#   docker compose ps           상태 보기
+#   docker compose down         끄기 (★ 데이터는 moimharu_mysql-data 볼륨에 남음)
+#   docker compose down -v      ⚠ 볼륨까지 삭제 = 로컬 DB 데이터 전부 사라짐 (내 PC 개발용이라 다시 만들면 됨)
+# =====================================================================
+
+# 프로젝트 이름 → 볼륨 실제 이름: moimharu_mysql-data
+name: moimharu
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: moimharu-mysql-local
+    restart: unless-stopped
+    environment:
+      # 볼륨이 비어 있는 첫 실행 때만 쓰임 → DB moimharu 와 계정 moimharu 를 만들어 줌
+      #   ${이름:-기본값} : .env 가 없으면 기본값 사용 (내 PC 개발용 비밀번호)
+      MYSQL_ROOT_PASSWORD: ${LOCAL_MYSQL_ROOT_PASSWORD:-root1234}
+      MYSQL_DATABASE: moimharu
+      MYSQL_USER: moimharu
+      MYSQL_PASSWORD: ${LOCAL_DB_PASSWORD:-moimharu1234}
+      TZ: Asia/Seoul
+    command:
+      # 서버(bustour-mysql)와 같은 옵션 → 로컬과 서버의 동작을 맞춤
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+09:00
+    ports:
+      - "3305:3306"        # 왼쪽 = 내 PC 포트, 오른쪽 = 컨테이너 포트
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+volumes:
+  mysql-data:

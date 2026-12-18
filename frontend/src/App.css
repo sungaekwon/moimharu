@@ -1,0 +1,77 @@
+/* [추가]2026.12.16권성애 — 웹 푸시 테스트 화면 (일반 CSS, D안 색 그대로)
+   색을 바꾸려면 아래 숫자만 고치면 돼요
+     파랑(버튼)  #2563EB
+     바탕        #F4F6FA
+     글자        #141A26 / 회색 글자 #5B6475
+     테두리      #E3E8F0 */
+
+body {
+  margin: 0;
+  background: #F4F6FA;
+  color: #141A26;
+  font-family: 'Noto Sans KR', system-ui, sans-serif;
+}
+
+.page {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 48px 20px;
+  text-align: center;
+}
+
+.logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+}
+
+.title {
+  margin: 12px 0 4px 0;
+  font-size: 28px;
+}
+
+.subtitle {
+  margin: 0 0 24px 0;
+  color: #5B6475;
+}
+
+.card {
+  background: #FFFFFF;
+  border: 1px solid #E3E8F0;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.message {
+  margin: 0 0 16px 0;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.button {
+  display: block;
+  width: 100%;
+  height: 52px;
+  margin-top: 10px;
+  border: 1px solid #2563EB;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #2563EB;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.button-primary {
+  background: #2563EB;
+  color: #FFFFFF;
+}
+
+.button:disabled {
+  opacity: 0.5;
+}
+
+.hint {
+  margin-top: 20px;
+  font-size: 13px;
+  color: #5B6475;
+}

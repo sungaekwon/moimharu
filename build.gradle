@@ -1,0 +1,72 @@
+// =====================================================================
+// build.gradle : moim-haru 스프링부트 빌드 설정
+// [추가]2026.12.16권성애
+//
+// ★ 스프링부트 버전과 스타터 이름은 bustour 의 build.gradle 과 같게 맞추기
+//   (스프링부트 4 는 web 스타터 이름이 바뀌었으므로, bustour 에서 잘 돌아가는 이름을 그대로 쓰는 게 가장 안전)
+// =====================================================================
+
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.1.2'          // ← bustour 와 같은 버전으로
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.moimharu'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // 웹 API (컨트롤러) — bustour 가 spring-boot-starter-web 을 쓰면 그 이름으로 바꾸기
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    // 보안 (지금은 전부 허용, 카카오 로그인 단계에서 OAuth2 Client 스타터 추가)
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    // DB (JPA + MySQL)
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    runtimeOnly 'com.mysql:mysql-connector-j'
+    // 요청 값 검사 (@NotBlank 등)
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // 웹 푸시 발송 (VAPID 서명 + 메시지 암호화)
+    // [추가]2026.12.16권성애 WebPushConfig가 직접 import 하므로 선언 (web-push가 쓰는 것과 같은 이름 → 하나로 합쳐짐)
+    implementation 'org.bouncycastle:bcprov-jdk15on:1.70'
+    implementation 'nl.martijndwars:web-push:5.1.1'
+
+    // Lombok (getter · 생성자 코드 줄이기)
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    //testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    
+        // [추가]2026.12.16권성애 Boot 4 테스트 스타터 (bustour와 같게)
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// bootJar 만 쓰므로 -plain.jar 는 만들지 않음 (Dockerfile 에서 *.jar 하나만 복사하려고)
+tasks.named('jar') {
+    enabled = false
+}

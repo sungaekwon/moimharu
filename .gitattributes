@@ -1,0 +1,4 @@
+# [추가]2026.12.16권성애 — 윈도우에서 커밋해도 gradlew 줄바꿈을 LF 로 (리눅스 빌드 오류 방지)
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
