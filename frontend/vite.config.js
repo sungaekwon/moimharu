@@ -1,6 +1,6 @@
 // [추가]2026.12.16권성애 — Vite 설정
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
@@ -9,11 +9,11 @@ export default defineConfig({
     // 개발할 때: 리액트(5173)에서 /api 로 보내는 요청을 스프링부트(8080)로 넘김
     //   → 브라우저 입장에서는 같은 주소라 CORS 설정이 필요 없음
     proxy: {
-      '/api': 'http://localhost:8080',
+      "/api": "http://localhost:8173", // [추가]2026.12.18권성애 8080 → 8173
     },
   },
   build: {
     // 빌드 결과 폴더 (Dockerfile 이 이 폴더를 스프링부트 static 에 복사)
-    outDir: 'dist',
+    outDir: "dist",
   },
-})
+});

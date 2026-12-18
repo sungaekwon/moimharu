@@ -4,7 +4,8 @@
 # =====================================================================
 
 server:
-  port: 8283                      # bustour-app 8282 와 겹치지 않게
+  port: 8283 # bustour-app 8282 와 겹치지 않게
+  forward-headers-strategy: native # [추가]2026.12.18권성애 nginx가 보낸 X-Forwarded-Proto(https)를 믿음
 
 spring:
   datasource:
@@ -17,7 +18,7 @@ spring:
       minimum-idle: 2
   jpa:
     hibernate:
-      ddl-auto: validate          # 서버는 테이블을 만들지 않고 "엔티티와 맞는지"만 확인 (db/02_tables.sql 로 생성)
+      ddl-auto: validate # 서버는 테이블을 만들지 않고 "엔티티와 맞는지"만 확인 (db/02_tables.sql 로 생성)
     show-sql: false
 
 push:

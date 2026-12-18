@@ -20,3 +20,7 @@ src/main/resources/static/
 *.iml
 .vscode/
 .DS_Store
+
+# [추가]2026.12.18권성애 VS Code 자바 확장 · 인텔리제이 빌드 결과 (yml 복사본이 들어감)
+bin/
+out/
