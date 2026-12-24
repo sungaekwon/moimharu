@@ -24,3 +24,7 @@ src/main/resources/static/
 # [추가]2026.12.18권성애 VS Code 자바 확장 · 인텔리제이 빌드 결과 (yml 복사본이 들어감)
 bin/
 out/
+
+
+# [추가]2026.12.24권성애 VS Code 자바 업그레이드 도우미 작업 폴더 (배포와 무관)
+.github/modernize/
