@@ -33,6 +33,9 @@ services:
       # 웹 푸시 VAPID (개인키는 .env 에만, 깃에 올리지 않음)
       PUSH_VAPID_PUBLIC_KEY: ${PUSH_VAPID_PUBLIC_KEY}
       PUSH_VAPID_PRIVATE_KEY: ${PUSH_VAPID_PRIVATE_KEY}
+      # [추가]2026.12.24권성애 카카오 로그인 키 (.env 에만, 깃에 올리지 않음)
+      KAKAO_CLIENT_ID: ${KAKAO_CLIENT_ID}
+      KAKAO_CLIENT_SECRET: ${KAKAO_CLIENT_SECRET}
       # 2GB 서버에 bustour 와 같이 있으므로 힙 상한을 작게 (Dockerfile 기본값과 같음, 바꿀 때 여기서)
       JAVA_OPTS: "-Xms128m -Xmx320m -Duser.timezone=Asia/Seoul"
       TZ: Asia/Seoul

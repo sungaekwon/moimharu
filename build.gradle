@@ -8,7 +8,7 @@
 
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '4.1.2'          // ← bustour 와 같은 버전으로
+    id 'org.springframework.boot' version '4.1.2'          // [추가]2026.12.16권성애 bustour와 같은 버전
     id 'io.spring.dependency-management' version '1.1.7'
 }
 
@@ -32,10 +32,12 @@ repositories {
 }
 
 dependencies {
-    // 웹 API (컨트롤러) — bustour 가 spring-boot-starter-web 을 쓰면 그 이름으로 바꾸기
+    // 웹 API (컨트롤러, 내장 톰캣) — Boot 4부터 web → webmvc
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     // 보안 (지금은 전부 허용, 카카오 로그인 단계에서 OAuth2 Client 스타터 추가)
     implementation 'org.springframework.boot:spring-boot-starter-security'
+    // [추가]2026.12.24권성애 카카오 로그인 (OAuth2 Client) — Boot 4 이름 (예전 spring-boot-starter-oauth2-client 는 사용 중단 예정)
+    implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-client'
     // DB (JPA + MySQL)
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     runtimeOnly 'com.mysql:mysql-connector-j'
@@ -43,22 +45,19 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
 
     // 웹 푸시 발송 (VAPID 서명 + 메시지 암호화)
+    implementation 'nl.martijndwars:web-push:5.1.1'
     // [추가]2026.12.16권성애 WebPushConfig가 직접 import 하므로 선언 (web-push가 쓰는 것과 같은 이름 → 하나로 합쳐짐)
     implementation 'org.bouncycastle:bcprov-jdk15on:1.70'
-    implementation 'nl.martijndwars:web-push:5.1.1'
 
     // Lombok (getter · 생성자 코드 줄이기)
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
 
-    //testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    
-        // [추가]2026.12.16권성애 Boot 4 테스트 스타터 (bustour와 같게)
+    // [추가]2026.12.16권성애 Boot 4 테스트 스타터 (bustour와 같게)
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
     testCompileOnly 'org.projectlombok:lombok'
     testAnnotationProcessor 'org.projectlombok:lombok'
-
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

@@ -4,8 +4,13 @@
 # =====================================================================
 
 server:
-  port: 8283 # bustour-app 8282 와 겹치지 않게
-  forward-headers-strategy: native # [추가]2026.12.18권성애 nginx가 보낸 X-Forwarded-Proto(https)를 믿음
+  port: 8283                      # bustour-app 8282 와 겹치지 않게
+  forward-headers-strategy: native   # [추가]2026.12.18권성애 nginx가 보낸 X-Forwarded-Proto(https)를 믿음
+  # [추가]2026.12.24권성애 서버는 https 라 세션 쿠키에 Secure (https 에서만 보냄)
+  servlet:
+    session:
+      cookie:
+        secure: true
 
 spring:
   datasource:
@@ -18,8 +23,16 @@ spring:
       minimum-idle: 2
   jpa:
     hibernate:
-      ddl-auto: validate # 서버는 테이블을 만들지 않고 "엔티티와 맞는지"만 확인 (db/02_tables.sql 로 생성)
+      ddl-auto: validate          # 서버는 테이블을 만들지 않고 "엔티티와 맞는지"만 확인 (db/02_tables.sql 로 생성)
     show-sql: false
+  # [추가]2026.12.24권성애 카카오 로그인 키 (서버 ~/moimharu/.env 에서)
+  security:
+    oauth2:
+      client:
+        registration:
+          kakao:
+            client-id: ${KAKAO_CLIENT_ID}
+            client-secret: ${KAKAO_CLIENT_SECRET}
 
 push:
   vapid:

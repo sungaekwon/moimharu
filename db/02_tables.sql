@@ -23,3 +23,16 @@ CREATE TABLE IF NOT EXISTS push_subscription (
     PRIMARY KEY (push_subscription_id),
     UNIQUE KEY uk_push_subscription_endpoint (endpoint)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
+
+-- [추가]2026.12.24권성애 회원 (카카오 로그인) — Member 엔티티와 같은 모양 (ddl-auto: validate 가 비교함)
+CREATE TABLE IF NOT EXISTS member (
+    member_id         BIGINT      NOT NULL AUTO_INCREMENT,
+    kakao_id          BIGINT      NOT NULL,
+    nickname          VARCHAR(50) NOT NULL,
+    club_alarm_on     BIT(1)      NOT NULL,
+    review_alarm_on   BIT(1)      NOT NULL,
+    review_alarm_time TIME        NOT NULL,
+    created_at        DATETIME(6) NOT NULL,
+    PRIMARY KEY (member_id),
+    UNIQUE KEY uk_member_kakao_id (kakao_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;

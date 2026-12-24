@@ -66,6 +66,25 @@ body {
   color: #FFFFFF;
 }
 
+/* [추가]2026.12.24권성애 카카오 로그인 버튼 (카카오가 정한 노랑 #FEE500, 글자 #191919)
+   <a> 링크라서 글자 가운데 맞춤 · 밑줄 없애기를 따로 넣음 */
+.button-kakao {
+  border-color: #FEE500;
+  background: #FEE500;
+  color: #191919;
+  line-height: 52px;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+/* [추가]2026.12.24권성애 로그아웃처럼 덜 중요한 버튼 (테두리 없음, 회색 글자) */
+.button-text {
+  border: none;
+  background: transparent;
+  color: #5B6475;
+  font-weight: 400;
+}
+
 .button:disabled {
   opacity: 0.5;
 }

@@ -15,6 +15,41 @@ spring:
       hibernate:
         format_sql: true
 
+  # [추가]2026.12.24권성애 카카오 로그인 — 주소 · 방식은 공통, 키 2개(client-id · client-secret)는 local · prod 파일에서 채움
+  security:
+    oauth2:
+      client:
+        registration:
+          kakao:
+            client-name: kakao
+            # 카카오는 Client Secret 을 요청 본문(POST)에 넣어서 보냄
+            client-authentication-method: client_secret_post
+            authorization-grant-type: authorization_code
+            # {baseUrl} = 내 PC 는 http://localhost:8173 , 서버는 https://moimharu.trave2026.kro.kr
+            #   → 카카오 콘솔에 등록한 Redirect URI 2개와 같아야 함
+            redirect-uri: "{baseUrl}/login/oauth2/code/kakao"
+            # 동의 항목: 닉네임만 (프로필 사진은 "이용 안 함")
+            scope: profile_nickname
+        provider:
+          kakao:
+            authorization-uri: https://kauth.kakao.com/oauth/authorize
+            token-uri: https://kauth.kakao.com/oauth/token
+            user-info-uri: https://kapi.kakao.com/v2/user/me
+            # 카카오 응답에서 사용자 번호가 들어 있는 칸 이름
+            user-name-attribute: id
+
+# [추가]2026.12.24권성애 세션 쿠키 (JSESSIONID)
+server:
+  servlet:
+    session:
+      # 아무것도 안 하고 이 시간이 지나면 로그아웃 (지금은 메모리 세션 → 6번 끝나면 MySQL 세션으로 바꿀 예정)
+      timeout: 14d
+      cookie:
+        # 자바스크립트로 쿠키를 못 읽게
+        http-only: true
+        # 다른 사이트에서 보내는 POST 에는 쿠키가 안 붙음 (CSRF 막기) · 카카오에서 돌아오는 GET 에는 붙음
+        same-site: lax
+
 # 웹 푸시 VAPID
 #   subject : 푸시 서비스(구글 · 애플)가 연락할 주소. 비밀 아님 → 공통에 둠
 #   public-key · private-key : local · prod 파일에서 채움
