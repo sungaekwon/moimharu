@@ -16,6 +16,8 @@ import { subscribePush, requestTestPush } from './push.js'
 import ClubListPage from './pages/ClubListPage.jsx'
 import ClubCreatePage from './pages/ClubCreatePage.jsx'
 import ClubDetailPage from './pages/ClubDetailPage.jsx'
+// [추가]2026.12.25권성애 10번 08 일정 만들기
+import ScheduleCreatePage from './pages/ScheduleCreatePage.jsx'
 // [추가]2026.12.25권성애 06-2 초대 화면
 import InvitePage from './pages/InvitePage.jsx'
 // [추가]2026.12.25권성애 로그인 버튼 3개 (카카오 · 네이버 · 구글)
@@ -176,6 +178,8 @@ export default function App() {
       <Route path="/club" element={<ClubListPage />} />
       <Route path="/club/new" element={<ClubCreatePage />} />
       <Route path="/club/:clubId" element={<ClubDetailPage />} />
+      {/* [추가]2026.12.25권성애 10번 08 일정 만들기 */}
+      <Route path="/club/:clubId/schedule/new" element={<ScheduleCreatePage />} />
       {/* [추가]2026.12.25권성애 06-2 초대 화면 (로그인한 상태) */}
       <Route path="/invite/:inviteCode" element={<InvitePage member={member} />} />
       {/* 모르는 주소는 홈으로 */}

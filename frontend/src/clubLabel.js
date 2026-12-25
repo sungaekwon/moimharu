@@ -38,3 +38,60 @@ export function daysLabel(values) {
   }
   return DAYS.filter((d) => values.includes(d.value)).map((d) => d.label).join(' · ')
 }
+
+// [추가]2026.12.25권성애 10번 일정 — 날짜 · 시간 한글 표시
+
+// 요일 한 글자 — JS getDay() 순서 (0 = 일요일)
+const WEEK_LABELS = ['일', '월', '화', '수', '목', '금', '토']
+
+// '07:00:00' 또는 '07:00' → '오전 7:00' / '19:30' → '오후 7:30' / '12:00' → '오후 12:00'
+export function timeLabel(value) {
+  if (!value) {
+    return ''
+  }
+  const [h, m] = value.split(':').map(Number)
+  const ampm = h < 12 ? '오전' : '오후'
+  // 0시 → 12, 13시 → 1
+  const hour12 = h % 12 === 0 ? 12 : h % 12
+  return ampm + ' ' + hour12 + ':' + String(m).padStart(2, '0')
+}
+
+// Date → '2026-12-28' (서버에 보내는 모양). toISOString 은 UTC 라 한국 새벽에 하루 밀려서 직접 만듦
+export function toDateValue(date) {
+  const y = date.getFullYear()
+  const mo = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return y + '-' + mo + '-' + d
+}
+
+// '2026-12-28' → Date (그 날 0시, 내 기기 시간대)
+export function fromDateValue(value) {
+  const [y, mo, d] = value.split('-').map(Number)
+  return new Date(y, mo - 1, d)
+}
+
+// '2026-12-28' → '12/28(월)' / 오늘이면 '오늘 12/25(금)', 내일이면 '내일 12/26(토)'
+export function dateLabel(value) {
+  const date = fromDateValue(value)
+  const text = (date.getMonth() + 1) + '/' + date.getDate() + '(' + WEEK_LABELS[date.getDay()] + ')'
+  const today = toDateValue(new Date())
+  const tomorrowDate = new Date()
+  tomorrowDate.setDate(tomorrowDate.getDate() + 1)
+  if (value === today) {
+    return '오늘 ' + text
+  }
+  if (value === toDateValue(tomorrowDate)) {
+    return '내일 ' + text
+  }
+  return text
+}
+
+// Date → 'MONDAY' 같은 DAYS 값 (정기 요일 점 표시에 사용). getDay() 0 = 일요일 → DAYS 의 6번째
+export function dayValueOf(date) {
+  return DAYS[(date.getDay() + 6) % 7].value
+}
+
+// Date → '일' ~ '토' 한 글자
+export function weekLabelOf(date) {
+  return WEEK_LABELS[date.getDay()]
+}

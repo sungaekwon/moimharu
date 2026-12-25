@@ -339,3 +339,325 @@ body {
 .invite-buttons .button {
   flex: 1;
 }
+
+/* =====================================================================
+   [추가]2026.12.25권성애 — 10번 일정 · 참석 (07 다가오는 일정, 08 일정 만들기)
+   ===================================================================== */
+
+/* 안내 글자 상자 (오늘 이후 일정만 보여요) — 연한 파랑 바탕 + 왼쪽 선 */
+.notice {
+  margin: 0 0 10px 0;
+  padding: 10px 12px;
+  border-left: 3px solid #2563EB;
+  border-radius: 8px;
+  background: #EEF3FD;
+  color: #33415C;
+  font-size: 13px;
+  text-align: left;
+}
+
+/* 안내 글자 왼쪽 정렬 (기본 .hint 는 가운데) */
+.hint-left {
+  text-align: left;
+}
+
+/* 일정이 없을 때 */
+.empty-text {
+  margin: 0;
+  color: #5B6475;
+  font-size: 14px;
+}
+
+/* 일정 카드끼리 간격 */
+.schedule-card {
+  margin-bottom: 10px;
+}
+
+/* 12/28(월) 오전 7:00 */
+.schedule-when {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.schedule-place {
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.schedule-memo {
+  margin-top: 2px;
+  color: #5B6475;
+  font-size: 14px;
+}
+
+.schedule-by {
+  margin-top: 6px;
+  color: #8A93A5;
+  font-size: 12px;
+}
+
+/* 회색 작은 표시 (지난 일정) */
+.badge-gray {
+  border-color: #8A93A5;
+  color: #8A93A5;
+}
+
+/* "참석 2 / 3명 ▼" — 글자처럼 보이는 버튼 (회색) */
+.attend-count {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #5B6475;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* 펼친 참석자 이름 */
+.attendee-list {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #F4F6FA;
+  font-size: 14px;
+}
+
+/* 08 날짜 제목 줄: "날짜 · 12월" + ‹ › */
+.week-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.week-month {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.week-move {
+  width: 36px;
+  height: 32px;
+  border: 1px solid #E3E8F0;
+  border-radius: 8px;
+  background: #FFFFFF;
+  font-size: 18px;
+}
+
+.week-move:disabled {
+  opacity: 0.35;
+}
+
+/* 날짜 7칸 한 줄 */
+.week-row {
+  display: flex;
+  gap: 4px;
+}
+
+.week-day {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+  border: 1px solid #E3E8F0;
+  border-radius: 10px;
+  background: #FFFFFF;
+  font-family: inherit;
+}
+
+.week-day:disabled {
+  opacity: 0.35;
+}
+
+.week-day-selected {
+  border-color: #2563EB;
+  background: #2563EB;
+  color: #FFFFFF;
+}
+
+.week-day-name {
+  font-size: 12px;
+}
+
+/* 날짜 숫자는 크게 */
+.week-day-number {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* 정기 요일 점 */
+.week-dot {
+  width: 5px;
+  height: 5px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: #2563EB;
+}
+
+/* 고른 칸(파랑 바탕)에서는 흰 점 */
+.week-day-selected .week-dot {
+  background: #FFFFFF;
+}
+
+/* 점 없는 날도 같은 높이 */
+.week-dot-empty {
+  background: transparent;
+}
+
+.week-day-selected .week-dot-empty {
+  background: transparent;
+}
+
+/* 고른 내용 한 줄 확인 */
+.schedule-preview {
+  margin: 0 0 12px 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* [추가]2026.12.25권성애 휴대폰처럼 좁은 화면에서 "지난번 로그인" 표시가 버튼 글자를 덮던 것 →
+   버튼 오른쪽 위 모서리로 올림 */
+.last-login {
+  top: -9px;
+  right: 10px;
+  transform: none;
+}
+
+/* =====================================================================
+   [추가]2026.12.25권성애 — 디자인 정리 (B안 + C1): 색은 파랑 하나 + 회색
+   ===================================================================== */
+
+/* 닫힌 초대 링크 줄: 왼쪽 "초대 링크", 오른쪽 "펼치기 ▼" */
+.invite-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.invite-toggle-label {
+  margin-bottom: 0;
+}
+
+.invite-toggle-text {
+  color: #2563EB;
+  font-size: 14px;
+}
+
+/* 열렸을 때 링크 칸과 줄 사이 간격 */
+.invite-toggle + .invite-url {
+  margin-top: 10px;
+}
+
+/* 안내 상자 안 글자 두 줄 */
+.notice-text {
+  margin: 0 0 4px 0;
+}
+
+/* 안내 상자 안 [+ 일정 만들기] — 흰 바탕 + 파랑 테두리 (카드의 꽉 찬 [참석하기]와 구분) */
+.notice-button {
+  display: block;
+  margin-top: 8px;
+  box-sizing: border-box;
+  text-align: center;
+  height: 44px;
+  line-height: 42px;
+  padding: 0;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+/* 일정 카드 — ⋯ 메뉴 자리 */
+.schedule-card {
+  position: relative;
+}
+
+/* 제목이 ⋯ 밑으로 들어가지 않게 */
+.schedule-when {
+  padding-right: 32px;
+}
+
+/* 오른쪽 위 ⋯ 버튼 */
+.card-menu {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #8A93A5;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* ⋯ 를 누르면 나오는 작은 메뉴 */
+.card-menu-list {
+  position: absolute;
+  top: 36px;
+  right: 8px;
+  z-index: 1;
+  padding: 4px;
+  border: 1px solid #E3E8F0;
+  border-radius: 10px;
+  background: #FFFFFF;
+}
+
+.card-menu-delete {
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  color: #C62828;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* 참석 줄 — 점(·) 없이 간격만 16px */
+.attend-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+/* 참석한 뒤: 위에 얇은 줄 하나 */
+.attend-row-line {
+  padding-top: 10px;
+  border-top: 1px solid #F0F2F6;
+}
+
+/* [참석하기]가 남는 폭을 다 차지 (기본 .button 의 위 여백 · 높이를 줄 맞춤용으로 바꿈) */
+.attend-button {
+  flex: 1;
+  height: 44px;
+  margin-top: 0;
+  font-size: 15px;
+}
+
+/* "✓ 참석했어요" — 남는 폭을 차지해서 인원 · 참석 취소를 오른쪽으로 */
+.attend-done {
+  flex: 1;
+  color: #2563EB;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 참석 취소 — 회색 밑줄 글자 */
+.attend-cancel {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #5B6475;
+  font-size: 14px;
+  font-family: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
