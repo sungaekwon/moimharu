@@ -8,9 +8,9 @@ spring:
   application:
     name: moimharu
   profiles:
-    default: local              # 프로필을 따로 안 주면 local (서버는 SPRING_PROFILES_ACTIVE=prod)
+    default: local # 프로필을 따로 안 주면 local (서버는 SPRING_PROFILES_ACTIVE=prod)
   jpa:
-    open-in-view: false         # 컨트롤러까지 DB 연결을 붙잡지 않음 (커넥션 풀 5개를 아끼려고)
+    open-in-view: false # 컨트롤러까지 DB 연결을 붙잡지 않음 (커넥션 풀 5개를 아끼려고)
     properties:
       hibernate:
         format_sql: true
@@ -37,6 +37,12 @@ spring:
             user-info-uri: https://kapi.kakao.com/v2/user/me
             # 카카오 응답에서 사용자 번호가 들어 있는 칸 이름
             user-name-attribute: id
+
+  # [추가]2026.12.25권성애 세션 저장소 = MySQL (SPRING_SESSION · SPRING_SESSION_ATTRIBUTES 표)
+  #   표는 db/02_tables.sql 로 직접 만듦 (내 PC · 서버 똑같이) → 스프링이 자동으로 만들지 않게 never
+  session:
+    jdbc:
+      initialize-schema: never
 
 # [추가]2026.12.24권성애 세션 쿠키 (JSESSIONID)
 server:
