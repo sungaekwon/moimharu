@@ -69,4 +69,9 @@ public class Club {
         club.createdAt = LocalDateTime.now();
         return club;
     }
+
+    // [추가]2026.12.25권성애 초대 링크 다시 만들기 — 새 코드로 바꾸면 옛 링크는 더 이상 안 맞음
+    public void changeInviteCode(String inviteCode) {
+        this.inviteCode = inviteCode;
+    }
 }

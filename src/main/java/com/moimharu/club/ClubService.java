@@ -124,6 +124,20 @@ public class ClubService {
                 myRole, inviteCode, getRegularDays(clubId), members);
     }
 
+    // [추가]2026.12.25권성애 06-1 초대 링크 다시 만들기 — 모임 있는지(404) → 모임장인지(403) → 새 코드
+    // @return 새 초대 코드
+    @Transactional
+    public String renewInviteCode(Long memberId, Long clubId) {
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "모임이 없어요"));
+        if (!club.getLeaderId().equals(memberId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "모임장만 초대 링크를 바꿀 수 있어요");
+        }
+        // 트랜잭션 안이라 save 없이도 끝날 때 UPDATE 됨 (변경 감지)
+        club.changeInviteCode(inviteCodeGenerator.generate());
+        return club.getInviteCode();
+    }
+
     // 정기 요일을 월 → 일 순서로
     private List<DayOfWeek> getRegularDays(Long clubId) {
         return clubRegularDayRepository.findAllByClubId(clubId).stream()

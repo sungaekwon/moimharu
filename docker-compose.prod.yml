@@ -36,6 +36,11 @@ services:
       # [추가]2026.12.24권성애 카카오 로그인 키 (.env 에만, 깃에 올리지 않음)
       KAKAO_CLIENT_ID: ${KAKAO_CLIENT_ID}
       KAKAO_CLIENT_SECRET: ${KAKAO_CLIENT_SECRET}
+      # [추가]2026.12.25권성애 구글 · 네이버 로그인 키 (.env 에만)
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      NAVER_CLIENT_ID: ${NAVER_CLIENT_ID}
+      NAVER_CLIENT_SECRET: ${NAVER_CLIENT_SECRET}
       # 2GB 서버에 bustour 와 같이 있으므로 힙 상한을 작게 (Dockerfile 기본값과 같음, 바꿀 때 여기서)
       JAVA_OPTS: "-Xms128m -Xmx320m -Duser.timezone=Asia/Seoul"
       TZ: Asia/Seoul

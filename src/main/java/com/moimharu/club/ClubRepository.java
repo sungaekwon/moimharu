@@ -1,6 +1,7 @@
 package com.moimharu.club;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.moimharu.club.entity.Club;
 import com.moimharu.club.entity.ClubType;
@@ -23,4 +24,7 @@ public interface ClubRepository extends JpaRepository<Club, Long> {
             ORDER BY c.createdAt DESC
             """)
     List<Club> findClubListByMemberId(@Param("memberId") Long memberId, @Param("type") ClubType type);
+
+    // [추가]2026.12.25권성애 초대 코드로 모임 찾기 (06-2 초대 화면 · 가입)
+    Optional<Club> findByInviteCode(String inviteCode);
 }

@@ -33,8 +33,7 @@ public class ClubController {
     @GetMapping
     public List<ClubSummaryResponse> getClubList(
             @AuthenticationPrincipal MemberPrincipal principal,
-            // [추가]2026.12.25권성애 이름("type")을 직접 적음 — VS Code 실행은 -parameters 없이 컴파일돼서 변수 이름을
-            // 못 읽음
+            // [추가]2026.12.25권성애 이름("type")을 직접 적음 — VS Code 실행은 -parameters 없이 컴파일돼서 변수 이름을 못 읽음
             @RequestParam(name = "type", required = false) ClubType type) {
         return clubService.getClubList(principal.getMemberId(), type);
     }
@@ -55,5 +54,14 @@ public class ClubController {
             // [추가]2026.12.25권성애 이름("clubId")을 직접 적음 (위와 같은 이유)
             @PathVariable("clubId") Long clubId) {
         return clubService.getClubDetail(principal.getMemberId(), clubId);
+    }
+
+    // [추가]2026.12.25권성애 POST /api/club/{clubId}/invite-code — 06-1 초대 링크 다시 만들기 (모임장만)
+    //   → {"inviteCode": "새 코드"}
+    @PostMapping("/{clubId}/invite-code")
+    public Map<String, String> renewInviteCode(
+            @AuthenticationPrincipal MemberPrincipal principal,
+            @PathVariable("clubId") Long clubId) {
+        return Map.of("inviteCode", clubService.renewInviteCode(principal.getMemberId(), clubId));
     }
 }
