@@ -51,7 +51,8 @@ public class PushController {
     @DeleteMapping("/subscription")
     public ResponseEntity<Map<String, String>> deleteSubscription(
             @AuthenticationPrincipal MemberPrincipal principal,
-            @RequestParam String endpoint) {
+            // [추가]2026.12.25권성애 이름("endpoint")을 직접 적음 — -parameters 없이 컴파일돼도 동작
+            @RequestParam("endpoint") String endpoint) {
         pushSubscriptionService.deleteSubscription(principal.getMemberId(), endpoint);
         return ResponseEntity.ok(Map.of("result", "deleted"));
     }

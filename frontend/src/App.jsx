@@ -3,9 +3,18 @@
 // [추가]2026.12.16권성애
 // [추가]2026.12.24권성애 01 로그인 화면 추가
 //   처음 열면 GET /api/member/me → 401 이면 로그인 화면, 200 이면 (지금은) 푸시 테스트 화면
+// [추가]2026.12.25권성애 로그인 뒤 주소로 화면 나누기 (react-router-dom)
+//   /            : 푸시 테스트 화면 (임시 홈, 03 홈 화면을 만들면 바뀜) + "내 모임" 버튼
+//   /club        : 04 내 모임 목록
+//   /club/new    : 05 모임 만들기
+//   /club/:clubId: 07 모임 상세
 // =====================================================================
 import { useEffect, useState } from 'react'
+import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { subscribePush, requestTestPush } from './push.js'
+import ClubListPage from './pages/ClubListPage.jsx'
+import ClubCreatePage from './pages/ClubCreatePage.jsx'
+import ClubDetailPage from './pages/ClubDetailPage.jsx'
 
 export default function App() {
   const [message, setMessage] = useState('알림 허용 → 테스트 발송 순서로 눌러 보세요')
@@ -95,7 +104,8 @@ export default function App() {
     )
   }
 
-  return (
+  // [추가]2026.12.25권성애 지금까지의 화면 = 임시 홈 (변수에 담아 Route 로 넘김)
+  const homePage = (
     <main className="page">
       <img className="logo" src="/icon-192.png" alt="" />
       <h1 className="title">moim-haru</h1>
@@ -112,6 +122,11 @@ export default function App() {
         </button>
       </div>
 
+      {/* [추가]2026.12.25권성애 04 내 모임으로 가는 버튼 */}
+      <Link to="/club" className="button button-link">
+        내 모임
+      </Link>
+
       {/* [추가]2026.12.24권성애 로그아웃 */}
       <button className="button button-text" onClick={handleLogout}>
         로그아웃
@@ -119,5 +134,17 @@ export default function App() {
 
       <p className="hint">아이폰은 사파리 공유 버튼 → "홈 화면에 추가" 후 그 아이콘으로 열어야 알림이 와요</p>
     </main>
+  )
+
+  // [추가]2026.12.25권성애 로그인 뒤: 주소에 맞는 화면
+  return (
+    <Routes>
+      <Route path="/" element={homePage} />
+      <Route path="/club" element={<ClubListPage />} />
+      <Route path="/club/new" element={<ClubCreatePage />} />
+      <Route path="/club/:clubId" element={<ClubDetailPage />} />
+      {/* 모르는 주소는 홈으로 */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }

@@ -1,0 +1,59 @@
+package com.moimharu.club;
+
+import java.util.List;
+import java.util.Map;
+
+import com.moimharu.club.dto.ClubCreateRequest;
+import com.moimharu.club.dto.ClubDetailResponse;
+import com.moimharu.club.dto.ClubSummaryResponse;
+import com.moimharu.club.entity.ClubType;
+import com.moimharu.member.MemberPrincipal;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+// [추가]2026.12.25권성애 — 모임 API (/api/club) — 로그인한 회원만 (SecurityConfig /api/**)
+@RestController
+@RequestMapping("/api/club")
+@RequiredArgsConstructor
+public class ClubController {
+
+    private final ClubService clubService;
+
+    // GET /api/club?type=WORKOUT — 04 내 모임 목록 (type 을 빼면 전체)
+    @GetMapping
+    public List<ClubSummaryResponse> getClubList(
+            @AuthenticationPrincipal MemberPrincipal principal,
+            // [추가]2026.12.25권성애 이름("type")을 직접 적음 — VS Code 실행은 -parameters 없이 컴파일돼서 변수 이름을
+            // 못 읽음
+            @RequestParam(name = "type", required = false) ClubType type) {
+        return clubService.getClubList(principal.getMemberId(), type);
+    }
+
+    // POST /api/club — 05 모임 만들기 → 201 + {"clubId": 새 번호}
+    @PostMapping
+    public ResponseEntity<Map<String, Long>> createClub(
+            @AuthenticationPrincipal MemberPrincipal principal,
+            @Valid @RequestBody ClubCreateRequest request) {
+        Long clubId = clubService.createClub(principal.getMemberId(), request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("clubId", clubId));
+    }
+
+    // GET /api/club/{clubId} — 07 모임 상세 (멤버만)
+    @GetMapping("/{clubId}")
+    public ClubDetailResponse getClubDetail(
+            @AuthenticationPrincipal MemberPrincipal principal,
+            // [추가]2026.12.25권성애 이름("clubId")을 직접 적음 (위와 같은 이유)
+            @PathVariable("clubId") Long clubId) {
+        return clubService.getClubDetail(principal.getMemberId(), clubId);
+    }
+}

@@ -94,3 +94,190 @@ body {
   font-size: 13px;
   color: #5B6475;
 }
+
+/* =====================================================================
+   [추가]2026.12.25권성애 — 04 내 모임 · 05 모임 만들기 · 07 모임 상세 (일반 CSS)
+   색은 위와 같음: 파랑 #2563EB, 회색 글자 #5B6475, 테두리 #E3E8F0
+   ===================================================================== */
+
+/* 모임 화면은 왼쪽 정렬 (홈은 가운데) */
+.page-left {
+  text-align: left;
+  padding-top: 20px;
+}
+
+/* <a> 를 버튼처럼 보이게 (Link 는 <a> 로 그려짐) */
+.button-link {
+  line-height: 52px;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+/* 맨 위 줄: ‹ 뒤로 + 제목 */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.back-link {
+  color: #5B6475;
+  text-decoration: none;
+  font-size: 15px;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 22px;
+}
+
+/* 종류 칩 (가로로 늘어서고 넘치면 다음 줄) */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.chip {
+  padding: 8px 14px;
+  border: 1px solid #E3E8F0;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #141A26;
+  font-size: 14px;
+}
+
+.chip-selected {
+  border-color: #2563EB;
+  background: #2563EB;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+/* 모임 카드 (Link 라서 글자 색 · 밑줄을 따로 정함) */
+.club-card {
+  display: block;
+  margin-bottom: 10px;
+  padding: 16px;
+  border: 1px solid #E3E8F0;
+  border-radius: 16px;
+  background: #FFFFFF;
+  color: #141A26;
+  text-decoration: none;
+}
+
+.club-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.club-name {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.club-info {
+  color: #5B6475;
+  font-size: 14px;
+}
+
+.club-description {
+  margin: 10px 0 0 0;
+  font-size: 15px;
+  white-space: pre-wrap;
+}
+
+/* 작은 표시 (모임장) */
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border: 1px solid #2563EB;
+  border-radius: 999px;
+  color: #2563EB;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 입력 칸 묶음: 이름표 + 입력 */
+.field {
+  display: block;
+  margin-bottom: 18px;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #E3E8F0;
+  border-radius: 12px;
+  font-size: 16px;
+  font-family: inherit;
+}
+
+.textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+/* 요일 버튼 7개를 한 줄에 */
+.day-row {
+  display: flex;
+  gap: 6px;
+}
+
+.day-button {
+  flex: 1;
+  height: 42px;
+  border: 1px solid #E3E8F0;
+  border-radius: 10px;
+  background: #FFFFFF;
+  font-size: 15px;
+}
+
+.day-selected {
+  border-color: #2563EB;
+  background: #2563EB;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.error {
+  color: #C62828;
+  font-size: 14px;
+}
+
+/* 상세 화면 카드는 왼쪽 정렬 */
+.card-left {
+  text-align: left;
+}
+
+.section-title {
+  margin: 20px 0 8px 0;
+  font-size: 16px;
+}
+
+/* 멤버 한 줄 */
+.member-row {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #F0F2F6;
+  font-size: 15px;
+}
+
+.member-row:last-child {
+  border-bottom: none;
+}

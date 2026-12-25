@@ -1,0 +1,134 @@
+package com.moimharu.club;
+
+import java.time.DayOfWeek;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import com.moimharu.club.dto.ClubCreateRequest;
+import com.moimharu.club.dto.ClubDetailResponse;
+import com.moimharu.club.dto.ClubSummaryResponse;
+import com.moimharu.club.entity.Club;
+import com.moimharu.club.entity.ClubMember;
+import com.moimharu.club.entity.ClubRegularDay;
+import com.moimharu.club.entity.ClubRole;
+import com.moimharu.club.entity.ClubType;
+import com.moimharu.member.MemberRepository;
+import com.moimharu.member.entity.Member;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+// [추가]2026.12.25권성애 — 모임 업무 (12/15 설계: getClubList · createClub · getClubDetail)
+//   오류는 ResponseStatusException 으로: 409 이름 중복 / 403 멤버 아님 / 404 모임 없음
+@Service
+@RequiredArgsConstructor
+public class ClubService {
+
+    private final ClubRepository clubRepository;
+    private final ClubMemberRepository clubMemberRepository;
+    private final ClubRegularDayRepository clubRegularDayRepository;
+    private final MemberRepository memberRepository;
+    private final InviteCodeGenerator inviteCodeGenerator;
+
+    // 04 — 내가 속한 모임 목록 (type 이 null 이면 전체)
+    @Transactional(readOnly = true)
+    public List<ClubSummaryResponse> getClubList(Long memberId, ClubType type) {
+        List<Club> clubs = clubRepository.findClubListByMemberId(memberId, type);
+        return clubs.stream()
+                .map(club -> {
+                    List<ClubMember> members = clubMemberRepository.findAllByClubId(club.getClubId());
+                    // 이 모임에서 내 역할
+                    ClubRole myRole = members.stream()
+                            .filter(cm -> cm.getMemberId().equals(memberId))
+                            .map(ClubMember::getRole)
+                            .findFirst()
+                            .orElse(ClubRole.MEMBER);
+                    return new ClubSummaryResponse(club.getClubId(), club.getName(), club.getClubType(),
+                            myRole, members.size(), getRegularDays(club.getClubId()));
+                })
+                .toList();
+    }
+
+    // 05 — 모임 만들기: 모임 저장 → 정기 요일 → 만든 사람을 LEADER 로 (한 트랜잭션: 하나라도 실패하면 전부 취소)
+    // @return 새 모임 번호 (리액트가 07 상세로 이동)
+    @Transactional
+    public Long createClub(Long memberId, ClubCreateRequest request) {
+        String name = request.name().trim();
+
+        // 이름 중복 먼저 확인 → 친절한 409
+        if (clubRepository.existsByLeaderIdAndName(memberId, name)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 같은 이름의 모임이 있어요");
+        }
+
+        String description = request.description() == null || request.description().isBlank()
+                ? null : request.description().trim();
+        Club club;
+        try {
+            // saveAndFlush: 바로 INSERT → 동시에 두 번 눌러 유니크에 걸려도 여기서 잡힘
+            club = clubRepository.saveAndFlush(
+                    Club.create(memberId, name, request.clubType(), description, inviteCodeGenerator.generate()));
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 같은 이름의 모임이 있어요");
+        }
+
+        Long clubId = club.getClubId();
+
+        // 정기 요일 — distinct: 같은 요일이 두 번 와도 한 번만
+        if (request.regularDays() != null) {
+            request.regularDays().stream()
+                    .distinct()
+                    .forEach(day -> clubRegularDayRepository.save(ClubRegularDay.create(clubId, day)));
+        }
+
+        // 만든 사람 = 모임장
+        clubMemberRepository.save(ClubMember.create(clubId, memberId, ClubRole.LEADER));
+        return clubId;
+    }
+
+    // 07 — 모임 상세: 모임 있는지(404) → 멤버인지(403) → 정보 · 요일 · 멤버
+    @Transactional(readOnly = true)
+    public ClubDetailResponse getClubDetail(Long memberId, Long clubId) {
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "모임이 없어요"));
+        if (!clubMemberRepository.existsByClubIdAndMemberId(clubId, memberId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "모임 멤버만 볼 수 있어요");
+        }
+
+        List<ClubMember> clubMembers = clubMemberRepository.findAllByClubId(clubId);
+        // 멤버 닉네임을 한 번에 가져오기 (회원 번호 → 회원)
+        Map<Long, Member> memberMap = memberRepository.findAllById(
+                        clubMembers.stream().map(ClubMember::getMemberId).toList())
+                .stream()
+                .collect(Collectors.toMap(Member::getMemberId, Function.identity()));
+
+        List<ClubDetailResponse.MemberItem> members = clubMembers.stream()
+                // 모임장 먼저, 그다음 들어온 순서
+                .sorted(Comparator.comparing((ClubMember cm) -> cm.getRole() != ClubRole.LEADER)
+                        .thenComparing(ClubMember::getJoinedAt))
+                .map(cm -> new ClubDetailResponse.MemberItem(cm.getMemberId(),
+                        memberMap.containsKey(cm.getMemberId()) ? memberMap.get(cm.getMemberId()).getNickname() : "(알 수 없음)",
+                        cm.getRole()))
+                .toList();
+
+        ClubRole myRole = club.getLeaderId().equals(memberId) ? ClubRole.LEADER : ClubRole.MEMBER;
+        // 초대 코드는 모임장에게만
+        String inviteCode = myRole == ClubRole.LEADER ? club.getInviteCode() : null;
+
+        return new ClubDetailResponse(club.getClubId(), club.getName(), club.getClubType(), club.getDescription(),
+                myRole, inviteCode, getRegularDays(clubId), members);
+    }
+
+    // 정기 요일을 월 → 일 순서로
+    private List<DayOfWeek> getRegularDays(Long clubId) {
+        return clubRegularDayRepository.findAllByClubId(clubId).stream()
+                .map(ClubRegularDay::getDayOfWeek)
+                .sorted()
+                .toList();
+    }
+}
