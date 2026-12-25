@@ -19,33 +19,37 @@ public class PushSubscriptionService {
     private final PushSender pushSender;
 
     // endpoint 가 이미 있으면 키만 바꾸고, 없으면 새로 저장
-    // (회원 기능 전이라 member_id 는 비워 둠 → 카카오 로그인 단계에서 회원 번호를 같이 저장)
+    // [추가]2026.12.25권성애 로그인한 회원 번호(memberId)를 같이 저장 (임시 빈칸 끝)
     @Transactional
-    public void saveSubscription(PushSubscriptionRequest request, String userAgent) {
+    public void saveSubscription(Long memberId, PushSubscriptionRequest request, String userAgent) {
         String deviceInfo = shorten(userAgent);
         pushSubscriptionRepository.findByEndpoint(request.endpoint())
                 .ifPresentOrElse(
-                        found -> found.changeKey(request.keys().p256dh(), request.keys().auth(), deviceInfo),
+                        found -> found.changeKey(memberId, request.keys().p256dh(), request.keys().auth(), deviceInfo),
                         () -> pushSubscriptionRepository.save(PushSubscription.create(
-                                request.endpoint(), request.keys().p256dh(), request.keys().auth(), deviceInfo)));
+                                memberId, request.endpoint(), request.keys().p256dh(), request.keys().auth(), deviceInfo)));
     }
 
     // endpoint 로 찾아 삭제 (없으면 아무 일도 안 함)
+    // [추가]2026.12.25권성애 내 구독일 때만 삭제 (남의 endpoint 를 알아도 지울 수 없게)
     @Transactional
-    public void deleteSubscription(String endpoint) {
+    public void deleteSubscription(Long memberId, String endpoint) {
         pushSubscriptionRepository.findByEndpoint(endpoint)
+                .filter(found -> found.getMemberId().equals(memberId))
                 .ifPresent(pushSubscriptionRepository::delete);
     }
 
-    // ★ 임시: 저장된 구독 전부에 테스트 알림 발송 (기능 개발이 끝나면 삭제)
+    // ★ 임시: 테스트 알림 발송 (기능 개발이 끝나면 삭제)
+    // [추가]2026.12.25권성애 저장된 구독 전부 → 로그인한 회원의 기기에만
     // @return 접수 성공(2xx) 건수
     @Transactional
-    public int sendTestPush() {
+    public int sendTestPush(Long memberId) {
         String payload = "{\"title\":\"moim-haru 테스트 알림\","
                 + "\"body\":\"진동 알림이 오면 성공이에요\","
                 + "\"url\":\"/\"}";
 
-        List<PushSubscription> subscriptions = pushSubscriptionRepository.findAll();
+        // [추가]2026.12.25권성애 findAll() → findAllByMemberId(memberId)
+        List<PushSubscription> subscriptions = pushSubscriptionRepository.findAllByMemberId(memberId);
         int successCount = 0;
         for (PushSubscription subscription : subscriptions) {
             int status = pushSender.send(subscription, payload);

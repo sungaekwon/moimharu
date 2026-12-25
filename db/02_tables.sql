@@ -14,7 +14,8 @@ USE moimharu;
 
 CREATE TABLE IF NOT EXISTS push_subscription (
     push_subscription_id BIGINT       NOT NULL AUTO_INCREMENT,
-    member_id            BIGINT       NULL,           -- ★ 임시로 빈칸 허용 (회원 기능 전), 이후 NOT NULL + FK
+    -- [추가]2026.12.25권성애 처음 만들 때는 빈칸 허용 그대로 → db/03_push_subscription_member.sql 이 NOT NULL + FK 로 바꿈
+    member_id            BIGINT       NULL,
     endpoint             VARCHAR(500) NOT NULL,
     p256dh               VARCHAR(255) NOT NULL,
     auth                 VARCHAR(255) NOT NULL,
@@ -36,7 +37,6 @@ CREATE TABLE IF NOT EXISTS member (
     PRIMARY KEY (member_id),
     UNIQUE KEY uk_member_kakao_id (kakao_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
-
 
 -- [추가]2026.12.25권성애 로그인 세션 저장 (spring-session-jdbc) — 앱을 다시 켜도 로그인 유지
 --   Spring Session 공식 MySQL 스키마와 같은 모양, 다시 실행해도 되게 IF NOT EXISTS + 인덱스를 표 안에

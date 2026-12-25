@@ -2,11 +2,13 @@ package com.moimharu.push;
 
 import java.util.Map;
 
+import com.moimharu.member.MemberPrincipal;
 import com.moimharu.push.dto.PushSubscriptionRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,25 +36,31 @@ public class PushController {
     }
 
     // POST /api/push/subscription — 02 화면, 구독 정보 저장
+    // [추가]2026.12.25권성애 로그인한 회원(principal)의 기기로 저장
     @PostMapping("/subscription")
     public ResponseEntity<Map<String, String>> saveSubscription(
+            @AuthenticationPrincipal MemberPrincipal principal,
             @Valid @RequestBody PushSubscriptionRequest request,
             @RequestHeader(value = "User-Agent", required = false) String userAgent) {
-        pushSubscriptionService.saveSubscription(request, userAgent);
+        pushSubscriptionService.saveSubscription(principal.getMemberId(), request, userAgent);
         return ResponseEntity.ok(Map.of("result", "saved"));
     }
 
     // DELETE /api/push/subscription?endpoint=... — 이 기기 구독 해제
+    // [추가]2026.12.25권성애 내 구독만 지움
     @DeleteMapping("/subscription")
-    public ResponseEntity<Map<String, String>> deleteSubscription(@RequestParam String endpoint) {
-        pushSubscriptionService.deleteSubscription(endpoint);
+    public ResponseEntity<Map<String, String>> deleteSubscription(
+            @AuthenticationPrincipal MemberPrincipal principal,
+            @RequestParam String endpoint) {
+        pushSubscriptionService.deleteSubscription(principal.getMemberId(), endpoint);
         return ResponseEntity.ok(Map.of("result", "deleted"));
     }
 
-    // ★ 임시 API: POST /api/push/test — 저장된 구독 전부에 테스트 알림 (기능 개발이 끝나면 삭제)
+    // ★ 임시 API: POST /api/push/test — 테스트 알림 (기능 개발이 끝나면 삭제)
+    // [추가]2026.12.25권성애 저장된 구독 전부 → 로그인한 회원의 기기에만
     @PostMapping("/test")
-    public Map<String, Integer> sendTestPush() {
-        int successCount = pushSubscriptionService.sendTestPush();
+    public Map<String, Integer> sendTestPush(@AuthenticationPrincipal MemberPrincipal principal) {
+        int successCount = pushSubscriptionService.sendTestPush(principal.getMemberId());
         return Map.of("successCount", successCount);
     }
 }

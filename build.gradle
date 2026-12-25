@@ -38,6 +38,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-security'
     // [추가]2026.12.24권성애 카카오 로그인 (OAuth2 Client) — Boot 4 이름 (예전 spring-boot-starter-oauth2-client 는 사용 중단 예정)
     implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-client'
+    // [추가]2026.12.25권성애 세션을 MySQL 에 저장 (앱을 다시 켜도 로그인 유지) — Boot 4 스타터 이름
+    implementation 'org.springframework.boot:spring-boot-starter-session-jdbc'
     // DB (JPA + MySQL)
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     runtimeOnly 'com.mysql:mysql-connector-j'
@@ -59,9 +61,6 @@ dependencies {
     testCompileOnly 'org.projectlombok:lombok'
     testAnnotationProcessor 'org.projectlombok:lombok'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-
-    // [추가]2026.12.25권성애 세션을 MySQL 에 저장 (앱을 다시 켜도 로그인 유지) — Boot 4 스타터 이름
-    implementation 'org.springframework.boot:spring-boot-starter-session-jdbc'
 }
 
 tasks.named('test') {

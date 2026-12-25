@@ -25,8 +25,8 @@ public class PushSubscription {
     @Column(name = "push_subscription_id")
     private Long pushSubscriptionId;
 
-    // ★ 임시로 빈칸 허용 (회원 기능 전). 카카오 로그인 단계에서 nullable = false + Member 연관관계로 바꿀 것
-    @Column(name = "member_id")
+    // [추가]2026.12.25권성애 누구의 기기인지 (빈칸 허용 → 필수). 연관관계 대신 회원 번호(Long) 그대로 + DB 외래키
+    @Column(name = "member_id", nullable = false)
     private Long memberId;
 
     // 브라우저 우편함 주소 (유니크: 같은 기기가 두 번 저장되지 않게)
@@ -49,8 +49,10 @@ public class PushSubscription {
     private LocalDateTime createdAt;
 
     // 새 구독 만들기
-    public static PushSubscription create(String endpoint, String p256dh, String auth, String deviceInfo) {
+    // [추가]2026.12.25권성애 회원 번호(memberId) 를 같이 받음
+    public static PushSubscription create(Long memberId, String endpoint, String p256dh, String auth, String deviceInfo) {
         PushSubscription subscription = new PushSubscription();
+        subscription.memberId = memberId;
         subscription.endpoint = endpoint;
         subscription.p256dh = p256dh;
         subscription.auth = auth;
@@ -60,7 +62,9 @@ public class PushSubscription {
     }
 
     // 같은 endpoint 로 다시 구독하면 키와 기기 정보만 바꿈
-    public void changeKey(String p256dh, String auth, String deviceInfo) {
+    // [추가]2026.12.25권성애 회원 번호도 바꿈 (같은 휴대폰에 다른 사람이 로그인해서 다시 구독한 경우 → 새 주인)
+    public void changeKey(Long memberId, String p256dh, String auth, String deviceInfo) {
+        this.memberId = memberId;
         this.p256dh = p256dh;
         this.auth = auth;
         this.deviceInfo = deviceInfo;
