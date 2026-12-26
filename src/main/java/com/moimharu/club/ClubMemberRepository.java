@@ -4,6 +4,8 @@ import java.util.List;
 
 import com.moimharu.club.entity.ClubMember;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 // [추가]2026.12.25권성애 — club_member 읽기 · 쓰기
 public interface ClubMemberRepository extends JpaRepository<ClubMember, Long> {
@@ -13,4 +15,9 @@ public interface ClubMemberRepository extends JpaRepository<ClubMember, Long> {
 
     // 모임 멤버 목록 (07 멤버 목록, 04 인원 수, 나중에 알림 받을 사람)
     List<ClubMember> findAllByClubId(Long clubId);
+
+    // [추가]2026.12.26권성애 11번 알림 — 이 모임 알림을 켠 멤버 번호 (종류별 칸은 NotificationService 에서 한 번 더 거름)
+    //   @Param 이름 직접 (VS Code 실행은 -parameters 없이 컴파일)
+    @Query("SELECT cm.memberId FROM ClubMember cm WHERE cm.clubId = :clubId AND cm.alarmOn = true")
+    List<Long> findAlarmMemberIds(@Param("clubId") Long clubId);
 }

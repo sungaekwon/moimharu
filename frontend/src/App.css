@@ -661,3 +661,67 @@ body {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* =====================================================================
+   [추가]2026.12.26권성애 — 11번 이 모임 알림 스위치 (07 상세 첫 카드 아래)
+   ===================================================================== */
+
+/* "이 모임 알림 [스위치] 켜짐" 한 줄 */
+.alarm-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #F0F2F6;
+}
+
+.alarm-label {
+  flex: 1;
+  font-size: 14px;
+}
+
+.alarm-state {
+  width: 32px;
+  color: #5B6475;
+  font-size: 13px;
+}
+
+/* 스위치 바탕 (꺼짐 = 회색) */
+.alarm-switch {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 13px;
+  background: #C9D0DC;
+  cursor: pointer;
+}
+
+/* 켜짐 = 파랑 */
+.alarm-switch-on {
+  background: #2563EB;
+}
+
+/* 흰 동그라미 (꺼짐 = 왼쪽) */
+.alarm-switch-dot {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+/* 켜짐 = 오른쪽 */
+.alarm-switch-on .alarm-switch-dot {
+  left: 21px;
+}
+
+/* [추가]2026.12.26권성애 홈 "이 기기 알림: 켜짐" 줄 */
+.push-status {
+  margin: 0 0 6px 0;
+  font-size: 14px;
+}

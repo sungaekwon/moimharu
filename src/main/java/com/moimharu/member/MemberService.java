@@ -26,7 +26,10 @@ public class MemberService {
         return new MemberResponse(
                 member.getMemberId(),
                 member.getNickname(),
-                member.isClubAlarmOn(),
+                // [추가]2026.12.26권성애 알림 종류별 3칸
+                member.isNewScheduleAlarmOn(),
+                member.isAttendAlarmOn(),
+                member.isScheduleCancelAlarmOn(),
                 member.isReviewAlarmOn(),
                 member.getReviewAlarmTime());
     }

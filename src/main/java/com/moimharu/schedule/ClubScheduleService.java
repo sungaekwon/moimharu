@@ -18,7 +18,10 @@ import com.moimharu.schedule.dto.ScheduleCreateRequest;
 import com.moimharu.schedule.dto.ScheduleItemResponse;
 import com.moimharu.schedule.entity.Attendance;
 import com.moimharu.schedule.entity.ClubSchedule;
+import com.moimharu.schedule.event.ScheduleCanceledEvent;
+import com.moimharu.schedule.event.ScheduleCreatedEvent;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +41,8 @@ public class ClubScheduleService {
     private final ClubRepository clubRepository;
     private final ClubMemberRepository clubMemberRepository;
     private final MemberRepository memberRepository;
+    // [추가]2026.12.26권성애 스프링이 처음부터 가진 이벤트 전달 도구 (만들 필요 없이 주입만)
+    private final ApplicationEventPublisher eventPublisher;
 
     // 08 — 일정 만들기: 모임 있는지(404) → 멤버인지(403) → 지난 시간인지(400) → 저장
     // @return 새 일정 번호
@@ -53,6 +58,8 @@ public class ClubScheduleService {
         String memo = request.memo() == null || request.memo().isBlank() ? null : request.memo().trim();
         ClubSchedule schedule = clubScheduleRepository.save(ClubSchedule.create(clubId,
                 request.scheduleDate(), request.startTime(), request.place().trim(), memo, memberId));
+        // [추가]2026.12.26권성애 ★ 연결 ① 이벤트만 던짐 → 커밋이 성공하면 NotificationEventListener.onScheduleCreated 가 알림 스레드에서 실행
+        eventPublisher.publishEvent(new ScheduleCreatedEvent(schedule.getClubScheduleId(), memberId));
         return schedule.getClubScheduleId();
     }
 
@@ -113,7 +120,14 @@ public class ClubScheduleService {
         if (!schedule.getCreatedBy().equals(memberId) && !club.getLeaderId().equals(memberId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "만든 사람이나 모임장만 지울 수 있어요");
         }
+        // [추가]2026.12.26권성애 지우기 전에 참석자 번호를 모아 둠 (CASCADE 로 참석 줄도 지워지므로)
+        List<Long> attendeeIds = attendanceRepository.findAllByClubScheduleIdIn(List.of(scheduleId)).stream()
+                .map(Attendance::getMemberId)
+                .toList();
         clubScheduleRepository.delete(schedule);
+        // [추가]2026.12.26권성애 커밋 뒤 참석했던 사람에게 일정 취소 알림
+        eventPublisher.publishEvent(new ScheduleCanceledEvent(scheduleId, schedule.getClubId(),
+                schedule.getScheduleDate(), schedule.getStartTime(), schedule.getPlace(), memberId, attendeeIds));
     }
 
     // 모임 있는지(404) → 멤버인지(403)

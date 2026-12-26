@@ -32,9 +32,19 @@ public class Member {
     @Column(name = "nickname", nullable = false, length = 50)
     private String nickname;
 
-    // 모임 알림 (참석 · 새 일정) 받기 — 기본 켜짐
-    @Column(name = "club_alarm_on", nullable = false)
-    private boolean clubAlarmOn;
+    // [추가]2026.12.26권성애 모임 알림 한 칸(club_alarm_on) → 알림 종류별 3칸 (받고 싶은 알림만, 기본 켜짐)
+    //   켜고 끄는 화면은 12 내 정보 단계
+    // 새 일정 알림 받기
+    @Column(name = "new_schedule_alarm_on", nullable = false)
+    private boolean newScheduleAlarmOn;
+
+    // 참석 알림 받기
+    @Column(name = "attend_alarm_on", nullable = false)
+    private boolean attendAlarmOn;
+
+    // 일정 취소 알림 받기
+    @Column(name = "schedule_cancel_alarm_on", nullable = false)
+    private boolean scheduleCancelAlarmOn;
 
     // 하루 돌아보기 알림 받기 — 기본 켜짐
     @Column(name = "review_alarm_on", nullable = false)
@@ -52,7 +62,10 @@ public class Member {
     public static Member create(String nickname) {
         Member member = new Member();
         member.nickname = nickname;
-        member.clubAlarmOn = true;
+        // [추가]2026.12.26권성애 알림 종류별 3칸 모두 켜짐으로 시작
+        member.newScheduleAlarmOn = true;
+        member.attendAlarmOn = true;
+        member.scheduleCancelAlarmOn = true;
         member.reviewAlarmOn = true;
         member.reviewAlarmTime = LocalTime.of(22, 0);
         member.createdAt = LocalDateTime.now();

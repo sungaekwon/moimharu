@@ -6,7 +6,9 @@ import java.time.ZoneId;
 import com.moimharu.club.ClubMemberRepository;
 import com.moimharu.schedule.entity.Attendance;
 import com.moimharu.schedule.entity.ClubSchedule;
+import com.moimharu.schedule.event.AttendanceCreatedEvent;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,6 +26,8 @@ public class AttendanceService {
     private final AttendanceRepository attendanceRepository;
     private final ClubScheduleRepository clubScheduleRepository;
     private final ClubMemberRepository clubMemberRepository;
+    // [추가]2026.12.26권성애 이벤트 전달 도구 (스프링 기본)
+    private final ApplicationEventPublisher eventPublisher;
 
     // 참석하기: 일정(404) → 멤버(403) → 지난 일정(400) → 이미 참석(409) → 저장
     @Transactional
@@ -41,6 +45,8 @@ public class AttendanceService {
         } catch (DataIntegrityViolationException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 참석했어요");
         }
+        // [추가]2026.12.26권성애 커밋 뒤 다른 멤버에게 참석 알림 (같은 사람 · 같은 일정은 한 번만 — notification_log)
+        eventPublisher.publishEvent(new AttendanceCreatedEvent(scheduleId, memberId));
     }
 
     // 참석 취소: 일정(404) → 멤버(403) → 지난 일정은 취소 불가(400) → 내 참석 줄 삭제 (기록이 없어도 성공)

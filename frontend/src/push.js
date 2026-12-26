@@ -5,6 +5,7 @@
 //   ① registerServiceWorker : /sw.js 등록
 //   ② subscribePush         : 알림 권한 → 서버 공개키 받기 → 구독 → 서버에 저장
 //   ③ requestTestPush       : 서버에 "테스트 알림 보내 줘" 요청
+//   [추가]2026.12.26권성애 ④ getPushStatus : 이 기기 알림 상태 (홈 화면에 표시)
 // =====================================================================
 
 // ① 서비스 워커 등록 (이미 등록돼 있으면 그대로 돌려줌)
@@ -26,7 +27,8 @@ export async function subscribePush() {
   // "허용" 팝업 (한 번 거절하면 브라우저 사이트 설정에서 직접 바꿔야 함)
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') {
-    throw new Error('알림이 허용되지 않았어요 (브라우저 사이트 설정에서 알림을 허용해 주세요)')
+    // [추가]2026.12.26권성애 무엇을 하면 되는지까지 안내 (허용한 뒤 버튼을 다시 눌러야 구독이 저장됨)
+    throw new Error('알림이 꺼져 있어요. 주소창 왼쪽 자물쇠(ⓘ) → 사이트 권한 → 알림 "허용"으로 바꾼 뒤, 이 버튼을 다시 눌러 주세요')
   }
 
   // 서버에서 VAPID 공개키 받기
@@ -66,6 +68,28 @@ export async function requestTestPush() {
   }
   const { successCount } = await response.json()
   return successCount
+}
+
+// [추가]2026.12.26권성애 ④ 이 기기 알림 상태
+//   'unsupported'  : 푸시를 못 쓰는 브라우저 (아이폰은 홈 화면에 추가한 앱으로 열어야 함)
+//   'default'      : 아직 물어보지 않음 (팝업이 뜰 수 있음)
+//   'denied'       : 거절함 → 팝업이 다시 안 뜸, 사이트 설정에서 직접 허용해야 함
+//   'notConnected' : 허용은 했는데 이 기기 구독이 없음 (사이트 설정에서 허용만 하고 버튼을 안 누른 경우)
+//   'on'           : 허용 + 구독 있음
+export async function getPushStatus() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    return 'unsupported'
+  }
+  if (Notification.permission === 'denied') {
+    return 'denied'
+  }
+  if (Notification.permission === 'default') {
+    return 'default'
+  }
+  // 권한은 허용 → 이 기기(브라우저)에 구독이 있는지
+  const registration = await navigator.serviceWorker.getRegistration()
+  const subscription = registration ? await registration.pushManager.getSubscription() : null
+  return subscription ? 'on' : 'notConnected'
 }
 
 // VAPID 공개키(base64url 글자)를 브라우저가 원하는 바이트 배열로 바꿈

@@ -120,8 +120,26 @@ public class ClubService {
         // 초대 코드는 모임장에게만
         String inviteCode = myRole == ClubRole.LEADER ? club.getInviteCode() : null;
 
+        // [추가]2026.12.26권성애 내 이 모임 알림 켜짐 여부
+        boolean myAlarmOn = clubMembers.stream()
+                .filter(cm -> cm.getMemberId().equals(memberId))
+                .findFirst()
+                .map(ClubMember::isAlarmOn)
+                .orElse(false);
+
         return new ClubDetailResponse(club.getClubId(), club.getName(), club.getClubType(), club.getDescription(),
-                myRole, inviteCode, getRegularDays(clubId), members);
+                myRole, inviteCode, getRegularDays(clubId), members, myAlarmOn);
+    }
+
+    // [추가]2026.12.26권성애 이 모임 알림 켜기 · 끄기 — 멤버인지(403) → 내 줄만 바꿈 (멤버 누구나 자기 것만)
+    @Transactional
+    public void changeClubAlarm(Long memberId, Long clubId, boolean alarmOn) {
+        ClubMember clubMember = clubMemberRepository.findAllByClubId(clubId).stream()
+                .filter(cm -> cm.getMemberId().equals(memberId))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "모임 멤버만 바꿀 수 있어요"));
+        // 트랜잭션 안이라 save 없이도 끝날 때 UPDATE 됨 (변경 감지)
+        clubMember.changeAlarm(alarmOn);
     }
 
     // [추가]2026.12.25권성애 06-1 초대 링크 다시 만들기 — 모임 있는지(404) → 모임장인지(403) → 새 코드

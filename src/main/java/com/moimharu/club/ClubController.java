@@ -3,6 +3,7 @@ package com.moimharu.club;
 import java.util.List;
 import java.util.Map;
 
+import com.moimharu.club.dto.ClubAlarmRequest;
 import com.moimharu.club.dto.ClubCreateRequest;
 import com.moimharu.club.dto.ClubDetailResponse;
 import com.moimharu.club.dto.ClubSummaryResponse;
@@ -14,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -63,5 +65,16 @@ public class ClubController {
             @AuthenticationPrincipal MemberPrincipal principal,
             @PathVariable("clubId") Long clubId) {
         return Map.of("inviteCode", clubService.renewInviteCode(principal.getMemberId(), clubId));
+    }
+
+    // [추가]2026.12.26권성애 PATCH /api/club/{clubId}/alarm — 이 모임 알림 켜기 · 끄기 (내 것만) → 204
+    //   예) {"alarmOn": false}
+    @PatchMapping("/{clubId}/alarm")
+    public ResponseEntity<Void> changeClubAlarm(
+            @AuthenticationPrincipal MemberPrincipal principal,
+            @PathVariable("clubId") Long clubId,
+            @Valid @RequestBody ClubAlarmRequest request) {
+        clubService.changeClubAlarm(principal.getMemberId(), clubId, request.alarmOn());
+        return ResponseEntity.noContent().build();
     }
 }

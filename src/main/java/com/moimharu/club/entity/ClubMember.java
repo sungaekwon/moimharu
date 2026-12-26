@@ -46,6 +46,10 @@ public class ClubMember {
     @Column(name = "joined_at", nullable = false)
     private LocalDateTime joinedAt;
 
+    // [추가]2026.12.26권성애 이 모임 알림 받기 (시끄러운 모임 하나만 끄기) — 기본 켜짐, 07 상세 스위치
+    @Column(name = "alarm_on", nullable = false)
+    private boolean alarmOn;
+
     // 모임에 회원 넣기 (모임 만들 때 LEADER, 초대 링크로 들어올 때 MEMBER)
     public static ClubMember create(Long clubId, Long memberId, ClubRole role) {
         ClubMember clubMember = new ClubMember();
@@ -53,6 +57,13 @@ public class ClubMember {
         clubMember.memberId = memberId;
         clubMember.role = role;
         clubMember.joinedAt = LocalDateTime.now();
+        // [추가]2026.12.26권성애 들어올 때는 알림 켜짐
+        clubMember.alarmOn = true;
         return clubMember;
+    }
+
+    // [추가]2026.12.26권성애 이 모임 알림 켜기 · 끄기 (07 상세 스위치)
+    public void changeAlarm(boolean alarmOn) {
+        this.alarmOn = alarmOn;
     }
 }

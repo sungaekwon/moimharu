@@ -19,7 +19,7 @@ import org.hibernate.type.SqlTypes;
 
 // [추가]2026.12.25권성애 — member_login 테이블 (로그인 방법 하나당 한 줄)
 //   회원 1명 : 로그인 방법 여러 개 (지금은 1개씩, 나중에 12 내 정보에서 "구글도 연결"하면 같은 회원에 한 줄 더)
-//   예) member_id 1 → (KAKAO, 5289514091), (GOOGLE, 1048…)
+//   예) member_id 1 → (KAKAO, 1234567890), (GOOGLE, 1048…)
 @Entity
 @Table(name = "member_login",
         // 같은 곳의 같은 계정은 한 줄만 (같은 카카오 계정으로 회원 두 명 금지)

@@ -7,6 +7,8 @@
 //
 //   날짜: 한 주 7칸 (월 ~ 일). ‹ › 로 주 이동 — 이번 주에서는 ‹ 꺼짐, 오늘보다 앞 날짜는 누를 수 없음
 //         정기 요일(월 · 수 · 금 등)에는 작은 점 → "보통 이 요일에 만나요" 힌트
+//         [추가]2026.12.26권성애 같은 날짜 · 시간 일정이 이미 있으면 확인 창 한 번 (막지는 않음, findSameTimeSchedule)
+//         [추가]2026.12.26권성애 정기 요일이 없으면 점 안내 숨김 · 날짜를 고르면 오류 글자 지움 (handleSelectDate)
 //         칸이 좁아서 칸에는 날짜 숫자만, 월은 제목 줄에 한 번 ("12월", 주가 두 달에 걸치면 "12월 ~ 1월")
 // =====================================================================
 import { useEffect, useState } from 'react'
@@ -37,6 +39,8 @@ export default function ScheduleCreatePage() {
   const [memo, setMemo] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  // [추가]2026.12.26권성애 이 모임의 다가오는 일정 (같은 날짜 · 시간 확인용 — 10번 GET /api/club/{clubId}/schedule 재사용)
+  const [upcomingSchedules, setUpcomingSchedules] = useState([])
 
   useEffect(() => {
     async function loadClub() {
@@ -46,6 +50,11 @@ export default function ScheduleCreatePage() {
         return
       }
       setClub(await resp.json())
+      // [추가]2026.12.26권성애 다가오는 일정도 같이 (실패해도 일정 만들기는 그대로 가능)
+      const scheduleResp = await fetch('/api/club/' + clubId + '/schedule')
+      if (scheduleResp.ok) {
+        setUpcomingSchedules(await scheduleResp.json())
+      }
     }
     loadClub()
   }, [clubId])
@@ -66,6 +75,18 @@ export default function ScheduleCreatePage() {
   const lastMonth = weekDays[6].getMonth() + 1
   const monthText = firstMonth === lastMonth ? firstMonth + '월' : firstMonth + '월 ~ ' + lastMonth + '월'
 
+  // [추가]2026.12.26권성애 날짜를 고르면 남아 있던 "날짜를 골라 주세요" 같은 오류 글자를 지움
+  function handleSelectDate(value) {
+    setScheduleDate(value)
+    setMessage('')
+  }
+
+  // [추가]2026.12.26권성애 고른 날짜 + 시간과 같은 일정 찾기 (없으면 undefined)
+  //   서버 시간은 '07:00:00', 화면 입력은 '07:00' → 앞 5글자(시:분)로 비교
+  function findSameTimeSchedule() {
+    return upcomingSchedules.find((s) => s.scheduleDate === scheduleDate && s.startTime.slice(0, 5) === startTime)
+  }
+
   async function handleSubmit(event) {
     event.preventDefault()
     if (scheduleDate === '') {
@@ -81,6 +102,11 @@ export default function ScheduleCreatePage() {
     }
     if (place.trim() === '') {
       setMessage('장소를 입력해 주세요')
+      return
+    }
+    // [추가]2026.12.26권성애 같은 날짜 · 시간 일정이 있으면 한 번 묻기 (취소하면 그대로 고칠 수 있게)
+    const same = findSameTimeSchedule()
+    if (same && !window.confirm(dateLabel(scheduleDate) + ' ' + timeLabel(startTime) + '에 이미 일정이 있어요 (' + same.place + '). 그래도 만들까요?')) {
       return
     }
     setBusy(true)
@@ -137,7 +163,7 @@ export default function ScheduleCreatePage() {
                 className += ' week-day-selected'
               }
               return (
-                <button type="button" key={value} className={className} disabled={disabled} onClick={() => setScheduleDate(value)}>
+                <button type="button" key={value} className={className} disabled={disabled} onClick={() => handleSelectDate(value)}>
                   <span className="week-day-name">{weekLabelOf(day)}</span>
                   {/* 월이 바뀌는 1일만 "1/1", 나머지는 숫자만 */}
                   <span className="week-day-number">{day.getDate() === 1 ? day.getMonth() + 1 + '/1' : day.getDate()}</span>
@@ -147,7 +173,8 @@ export default function ScheduleCreatePage() {
               )
             })}
           </div>
-          <p className="hint hint-left">점 = 모임의 정기 요일이에요</p>
+          {/* [추가]2026.12.26권성애 정기 요일이 없는 모임이면 점 안내를 숨김 */}
+          {club && club.regularDays.length > 0 && <p className="hint hint-left">점 = 모임의 정기 요일이에요</p>}
         </div>
 
         <label className="field">

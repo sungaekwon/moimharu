@@ -17,7 +17,9 @@ public record ClubDetailResponse(
         // 초대 코드 — 모임장에게만 보여 줌 (멤버에게는 null), 9번 초대 링크에서 사용
         String inviteCode,
         List<DayOfWeek> regularDays,
-        List<MemberItem> members) {
+        List<MemberItem> members,
+        // [추가]2026.12.26권성애 내가 이 모임 알림을 켰는지 (07 상세 스위치)
+        boolean myAlarmOn) {
 
     // 멤버 목록 한 줄 (모임장이 맨 위)
     public record MemberItem(Long memberId, String nickname, ClubRole role) {

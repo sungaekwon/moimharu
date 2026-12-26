@@ -12,7 +12,8 @@
 // =====================================================================
 import { useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { subscribePush, requestTestPush } from './push.js'
+// [추가]2026.12.26권성애 getPushStatus (이 기기 알림 상태)
+import { subscribePush, requestTestPush, getPushStatus } from './push.js'
 import ClubListPage from './pages/ClubListPage.jsx'
 import ClubCreatePage from './pages/ClubCreatePage.jsx'
 import ClubDetailPage from './pages/ClubDetailPage.jsx'
@@ -23,9 +24,24 @@ import InvitePage from './pages/InvitePage.jsx'
 // [추가]2026.12.25권성애 로그인 버튼 3개 (카카오 · 네이버 · 구글)
 import LoginButtons from './LoginButtons.jsx'
 
+// [추가]2026.12.26권성애 휴대폰인지 (PC 에만 윈도우 알림 설정 안내를 붙이려고)
+const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent)
+
+// [추가]2026.12.26권성애 이 기기 알림 상태별 글
+const PUSH_STATUS_TEXT = {
+  loading: '확인 중…',
+  unsupported: '이 브라우저는 알림을 못 받아요',
+  default: '아직 허용 안 함',
+  denied: '꺼짐',
+  notConnected: '연결 안 됨',
+  on: '켜짐',
+}
+
 export default function App() {
   const [message, setMessage] = useState('알림 허용 → 테스트 발송 순서로 눌러 보세요')
   const [busy, setBusy] = useState(false)
+  // [추가]2026.12.26권성애 이 기기 알림 상태 (getPushStatus 결과)
+  const [pushStatus, setPushStatus] = useState('loading')
   // [추가]2026.12.24권성애 로그인한 내 정보 (undefined = 확인 중, null = 로그인 안 함)
   const [member, setMember] = useState(undefined)
 
@@ -90,10 +106,46 @@ export default function App() {
     }
   }
 
+  // [추가]2026.12.26권성애 이 기기 알림 상태 다시 확인 → 상태에 맞는 안내 글
+  async function refreshPushStatus() {
+    const status = await getPushStatus()
+    setPushStatus(status)
+    if (status === 'denied') {
+      setMessage('알림이 꺼져 있어요. 주소창 왼쪽 자물쇠(ⓘ) → 사이트 권한 → 알림 "허용"으로 바꾼 뒤, 아래 버튼을 다시 눌러 주세요')
+    } else if (status === 'notConnected') {
+      setMessage('알림은 허용돼 있는데 이 기기가 아직 연결되지 않았어요. 아래 [알림 허용하기]를 눌러 주세요')
+    } else if (status === 'on') {
+      setMessage(isMobile ? '이 기기에서 알림을 받아요' : '이 기기에서 알림을 받아요. PC 는 윈도우 설정 → 시스템 → 알림에서 Chrome · Edge 가 켜짐이어야 보여요')
+    } else if (status === 'unsupported') {
+      setMessage('아이폰은 사파리 공유 버튼 → "홈 화면에 추가" 후 그 아이콘으로 열어야 알림이 와요')
+    }
+  }
+
+  // [추가]2026.12.26권성애 로그인한 뒤 한 번 이 기기 알림 상태 확인
+  //   켜짐이면 구독을 서버에 한 번 더 저장 (팝업 없음 — 서버 기록이 지워졌어도 다시 맞춰짐)
+  useEffect(() => {
+    if (!member) {
+      return
+    }
+    async function checkPush() {
+      const status = await getPushStatus()
+      if (status === 'on') {
+        try {
+          await subscribePush()
+        } catch (e) {
+          // 다시 저장이 실패해도 화면 안내는 그대로
+        }
+      }
+      refreshPushStatus()
+    }
+    checkPush()
+  }, [member])
+
   function handleSubscribe() {
     run(async () => {
       await subscribePush()
-      setMessage('구독 완료! 이제 테스트 발송을 눌러 보세요')
+      // [추가]2026.12.26권성애 성공하면 상태 · 안내 글을 다시 (PC 는 윈도우 알림 설정 안내까지)
+      await refreshPushStatus()
     })
   }
 
@@ -148,13 +200,20 @@ export default function App() {
       <p className="subtitle">{member.nickname}님 · 웹 푸시 테스트</p>
 
       <div className="card">
+        {/* [추가]2026.12.26권성애 이 기기 알림 상태 */}
+        <p className="push-status">이 기기 알림: <b>{PUSH_STATUS_TEXT[pushStatus]}</b></p>
         <p className="message">{message}</p>
-        <button className="button button-primary" onClick={handleSubscribe} disabled={busy}>
-          알림 허용하기
-        </button>
-        <button className="button" onClick={handleTestPush} disabled={busy}>
-          테스트 발송
-        </button>
+        {/* [추가]2026.12.26권성애 켜짐이 아니면 [알림 허용하기], 켜짐이면 [테스트 발송] */}
+        {pushStatus !== 'on' && pushStatus !== 'unsupported' && (
+          <button className="button button-primary" onClick={handleSubscribe} disabled={busy}>
+            알림 허용하기
+          </button>
+        )}
+        {pushStatus === 'on' && (
+          <button className="button" onClick={handleTestPush} disabled={busy}>
+            테스트 발송
+          </button>
+        )}
       </div>
 
       {/* [추가]2026.12.25권성애 04 내 모임으로 가는 버튼 */}
