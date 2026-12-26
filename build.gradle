@@ -71,3 +71,17 @@ tasks.named('test') {
 tasks.named('jar') {
     enabled = false
 }
+
+
+// [추가]2026.12.26권성애 라이브러리 jar 만 미리 받는 작업 (Dockerfile 2단에서 사용)
+//   ./gradlew dependencies 는 목록(pom)만 확인하고 jar 는 거의 안 받음 → 코드를 바꿀 때마다 bootJar 에서 jar 를 새로 받음
+//   이 작업으로 jar 까지 받아 두면 그 Docker 층이 캐시에 남아 build.gradle 이 안 바뀌는 한 Maven Central 에 다시 안 감
+//   (GitHub Actions 에서 Maven Central 429 Too Many Requests 로 빌드가 실패했던 문제 예방)
+tasks.register('downloadDependencies') {
+    doLast {
+        // 컴파일 · 실행 · 롬복(어노테이션) 라이브러리 jar 받기 (테스트는 -x test 라 뺌)
+        configurations.compileClasspath.files
+        configurations.runtimeClasspath.files
+        configurations.annotationProcessor.files
+    }
+}

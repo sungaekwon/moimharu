@@ -36,7 +36,9 @@ WORKDIR /workspace
 COPY gradlew settings.gradle build.gradle ./
 COPY gradle gradle
 RUN sed -i 's/\r$//' gradlew && chmod +x gradlew
-RUN ./gradlew dependencies --no-daemon -q
+# RUN ./gradlew dependencies --no-daemon -q
+# [추가]2026.12.26권성애 dependencies(목록만) → downloadDependencies(jar 까지) — build.gradle 이 안 바뀌면 이 층은 캐시
+RUN ./gradlew downloadDependencies --no-daemon -q
 
 COPY src src
 # 리액트 빌드 결과를 static 에 넣음 → 스프링부트가 index.html · sw.js 를 그대로 제공
