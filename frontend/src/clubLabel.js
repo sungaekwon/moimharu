@@ -95,3 +95,28 @@ export function dayValueOf(date) {
 export function weekLabelOf(date) {
   return WEEK_LABELS[date.getDay()]
 }
+
+// [추가]2026.12.26권성애 12번 하루 할 일 — 시간대 (서버 TimeSlot enum 순서 그대로 = 홈 정렬 순서)
+export const TIME_SLOTS = [
+  { value: 'MORNING', label: '아침' },
+  { value: 'LUNCH', label: '점심' },
+  { value: 'EVENING', label: '저녁' },
+  { value: 'ALLDAY', label: '하루 종일' },
+]
+
+// 'MORNING' → '아침'
+export function slotLabel(value) {
+  const found = TIME_SLOTS.find((s) => s.value === value)
+  return found ? found.label : value
+}
+
+// [추가]2026.12.26권성애 ScheduleCreatePage 에 있던 함수를 옮겨 홈 · 할 일 추가와 같이 씀
+//   date 가 들어 있는 주의 월요일 0시 (date 를 안 주면 이번 주)
+export function getThisMonday(date = new Date()) {
+  const monday = new Date(date)
+  monday.setHours(0, 0, 0, 0)
+  // getDay(): 일 0 ~ 토 6 → 월요일까지 며칠 전인지 (일요일은 6일 전)
+  const diff = (monday.getDay() + 6) % 7
+  monday.setDate(monday.getDate() - diff)
+  return monday
+}

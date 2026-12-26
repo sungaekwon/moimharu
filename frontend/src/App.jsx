@@ -17,6 +17,9 @@ import { subscribePush, requestTestPush, getPushStatus } from './push.js'
 import ClubListPage from './pages/ClubListPage.jsx'
 import ClubCreatePage from './pages/ClubCreatePage.jsx'
 import ClubDetailPage from './pages/ClubDetailPage.jsx'
+// [추가]2026.12.26권성애 12번 03 홈 · 09 할 일 추가
+import HomePage from './pages/HomePage.jsx'
+import TaskCreatePage from './pages/TaskCreatePage.jsx'
 // [추가]2026.12.25권성애 10번 08 일정 만들기
 import ScheduleCreatePage from './pages/ScheduleCreatePage.jsx'
 // [추가]2026.12.25권성애 06-2 초대 화면
@@ -38,10 +41,13 @@ const PUSH_STATUS_TEXT = {
 }
 
 export default function App() {
-  const [message, setMessage] = useState('알림 허용 → 테스트 발송 순서로 눌러 보세요')
+  // [추가]2026.12.26권성애 처음 안내 글 바꿈 (테스트 홈 → 진짜 홈)
+  const [message, setMessage] = useState('알림을 허용하면 모임 소식(새 일정 · 참석)을 받아요')
   const [busy, setBusy] = useState(false)
   // [추가]2026.12.26권성애 이 기기 알림 상태 (getPushStatus 결과)
   const [pushStatus, setPushStatus] = useState('loading')
+  // [추가]2026.12.26권성애 홈 맨 아래 알림 칸을 펼쳤는지 (켜짐이면 닫아 두고, 켜짐이 아니면 늘 펼침)
+  const [pushOpen, setPushOpen] = useState(false)
   // [추가]2026.12.24권성애 로그인한 내 정보 (undefined = 확인 중, null = 로그인 안 함)
   const [member, setMember] = useState(undefined)
 
@@ -191,49 +197,38 @@ export default function App() {
     )
   }
 
-  // [추가]2026.12.25권성애 지금까지의 화면 = 임시 홈 (변수에 담아 Route 로 넘김)
-  const homePage = (
-    <main className="page">
-      <img className="logo" src="/icon-192.png" alt="" />
-      <h1 className="title">moim-haru</h1>
-      {/* [추가]2026.12.24권성애 로그인한 닉네임 표시 */}
-      <p className="subtitle">{member.nickname}님 · 웹 푸시 테스트</p>
-
-      <div className="card">
-        {/* [추가]2026.12.26권성애 이 기기 알림 상태 */}
-        <p className="push-status">이 기기 알림: <b>{PUSH_STATUS_TEXT[pushStatus]}</b></p>
-        <p className="message">{message}</p>
-        {/* [추가]2026.12.26권성애 켜짐이 아니면 [알림 허용하기], 켜짐이면 [테스트 발송] */}
-        {pushStatus !== 'on' && pushStatus !== 'unsupported' && (
-          <button className="button button-primary" onClick={handleSubscribe} disabled={busy}>
-            알림 허용하기
-          </button>
-        )}
-        {pushStatus === 'on' && (
-          <button className="button" onClick={handleTestPush} disabled={busy}>
-            테스트 발송
-          </button>
-        )}
-      </div>
-
-      {/* [추가]2026.12.25권성애 04 내 모임으로 가는 버튼 */}
-      <Link to="/club" className="button button-link">
-        내 모임
-      </Link>
-
-      {/* [추가]2026.12.24권성애 로그아웃 */}
-      <button className="button button-text" onClick={handleLogout}>
-        로그아웃
+  // [추가]2026.12.26권성애 임시 홈(웹 푸시 테스트) → 03 진짜 홈(HomePage.jsx)
+  //   "이 기기 알림" 칸만 여기서 만들어 홈 맨 아래로 넘김 (알림 상태 · 버튼은 App 이 관리, 화면 12 때 옮김)
+  // [추가]2026.12.26권성애 켜짐이 아니면(할 일이 있는 상태) 숨기지 않고 펼침
+  const pushBodyOpen = pushOpen || pushStatus !== 'on'
+  const pushCard = (
+    <div className="card push-card">
+      {/* [추가]2026.12.26권성애 한 줄 요약 — 켜짐일 때만 펼치기 · 접기 */}
+      <button type="button" className="push-toggle" onClick={() => setPushOpen(!pushOpen)} disabled={pushStatus !== 'on'}>
+        <span className="push-status">이 기기 알림: <b>{PUSH_STATUS_TEXT[pushStatus]}</b></span>
+        {pushStatus === 'on' && <span className="push-toggle-text">{pushOpen ? '접기 ▲' : '펼치기 ▼'}</span>}
       </button>
-
-      <p className="hint">아이폰은 사파리 공유 버튼 → "홈 화면에 추가" 후 그 아이콘으로 열어야 알림이 와요</p>
-    </main>
+      {pushBodyOpen && <p className="message">{message}</p>}
+      {pushStatus !== 'on' && pushStatus !== 'unsupported' && (
+        <button className="button button-primary" onClick={handleSubscribe} disabled={busy}>
+          알림 허용하기
+        </button>
+      )}
+      {/* ★ 임시: 테스트 발송 (16번 임시 기능 삭제 때 지움) */}
+      {pushStatus === 'on' && pushOpen && (
+        <button className="button" onClick={handleTestPush} disabled={busy}>
+          테스트 발송
+        </button>
+      )}
+    </div>
   )
 
   // [추가]2026.12.25권성애 로그인 뒤: 주소에 맞는 화면
   return (
     <Routes>
-      <Route path="/" element={homePage} />
+      {/* [추가]2026.12.26권성애 03 홈 · 09 할 일 추가 */}
+      <Route path="/" element={<HomePage member={member} pushCard={pushCard} onLogout={handleLogout} />} />
+      <Route path="/task/new" element={<TaskCreatePage />} />
       <Route path="/club" element={<ClubListPage />} />
       <Route path="/club/new" element={<ClubCreatePage />} />
       <Route path="/club/:clubId" element={<ClubDetailPage />} />

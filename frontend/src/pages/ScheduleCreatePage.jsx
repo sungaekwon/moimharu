@@ -13,17 +13,10 @@
 // =====================================================================
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { dayValueOf, timeLabel, toDateValue, weekLabelOf, dateLabel } from '../clubLabel.js'
+// [추가]2026.12.26권성애 getThisMonday 를 clubLabel.js 에서 가져옴
+import { dayValueOf, timeLabel, toDateValue, weekLabelOf, dateLabel, getThisMonday } from '../clubLabel.js'
 
-// 이번 주 월요일 0시
-function getThisMonday() {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  // getDay(): 일 0 ~ 토 6 → 월요일까지 며칠 전인지 (일요일은 6일 전)
-  const diff = (today.getDay() + 6) % 7
-  today.setDate(today.getDate() - diff)
-  return today
-}
+// [추가]2026.12.26권성애 getThisMonday 는 clubLabel.js 로 옮김 (홈 · 할 일 추가와 같이 씀)
 
 export default function ScheduleCreatePage() {
   const { clubId } = useParams()
@@ -137,6 +130,8 @@ export default function ScheduleCreatePage() {
       <div className="topbar">
         <Link to={'/club/' + clubId} className="back-link">‹ {club ? club.name : '모임'}</Link>
         <h1 className="page-title">일정 만들기</h1>
+        {/* [추가]2026.12.26권성애 홈으로 바로 (제목 줄 오른쪽) */}
+        <Link to="/" className="home-link">홈</Link>
       </div>
 
       <form onSubmit={handleSubmit}>

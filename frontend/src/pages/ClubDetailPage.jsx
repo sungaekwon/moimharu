@@ -197,6 +197,8 @@ export default function ClubDetailPage() {
       <div className="topbar">
         <Link to="/club" className="back-link">‹ 내 모임</Link>
         <h1 className="page-title">{club ? club.name : '모임'}</h1>
+        {/* [추가]2026.12.26권성애 홈으로 바로 (제목 줄 오른쪽) */}
+        <Link to="/" className="home-link">홈</Link>
       </div>
 
       {message && <p className="message">{message}</p>}
