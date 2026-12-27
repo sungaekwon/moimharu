@@ -1,15 +1,21 @@
 package com.moimharu.push;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.moimharu.push.dto.PushSubscriptionRequest;
 import com.moimharu.push.entity.PushSubscription;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 // [추가]2026.12.16권성애 — 푸시 구독 저장 · 삭제 · 테스트 발송
+// [추가]2026.12.27권성애 16번 테스트 발송(임시) → 정식 기능 "시험 알림 보내기" (1분에 한 번)
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -17,6 +23,11 @@ public class PushSubscriptionService {
 
     private final PushSubscriptionRepository pushSubscriptionRepository;
     private final PushSender pushSender;
+
+    // [추가]2026.12.27권성애 회원 번호 → 마지막으로 시험 알림을 보낸 시각 (1분에 한 번 막기)
+    //   서버 메모리에만 둠 → 앱을 다시 시작하면 잊지만 1분짜리라 괜찮음 (서버 1대 기준)
+    //   ConcurrentHashMap = 여러 요청 스레드가 동시에 읽고 써도 안전한 Map
+    private final Map<Long, LocalDateTime> lastTestPushAt = new ConcurrentHashMap<>();
 
     // endpoint 가 이미 있으면 키만 바꾸고, 없으면 새로 저장
     // [추가]2026.12.25권성애 로그인한 회원 번호(memberId)를 같이 저장 (임시 빈칸 끝)
@@ -39,14 +50,23 @@ public class PushSubscriptionService {
                 .ifPresent(pushSubscriptionRepository::delete);
     }
 
-    // ★ 임시: 테스트 알림 발송 (기능 개발이 끝나면 삭제)
+    // 시험 알림 보내기 — 내 기기 모두에 (내 정보 → 이 기기 알림 → 펼치기 → [시험 알림 보내기])
     // [추가]2026.12.25권성애 저장된 구독 전부 → 로그인한 회원의 기기에만
+    // [추가]2026.12.27권성애 16번 정식 기능: 1분 안에 다시 누르면 429, 알림 글을 [모임하루] 모양으로, 누르면 내 정보(/me)
     // @return 접수 성공(2xx) 건수
     @Transactional
     public int sendTestPush(Long memberId) {
-        String payload = "{\"title\":\"moim-haru 테스트 알림\","
-                + "\"body\":\"진동 알림이 오면 성공이에요\","
-                + "\"url\":\"/\"}";
+        // [추가]2026.12.27권성애 1분에 한 번 — 마지막 보낸 시각 + 1분이 아직 안 지났으면 429
+        LocalDateTime last = lastTestPushAt.get(memberId);
+        if (last != null && last.plusMinutes(1).isAfter(LocalDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "시험 알림은 1분에 한 번 보낼 수 있어요");
+        }
+        lastTestPushAt.put(memberId, LocalDateTime.now());
+
+        // [추가]2026.12.27권성애 글 바꿈 (다른 알림과 같은 [모임하루] 모양, PC 는 진동이 없어 '진동' 뺌)
+        String payload = "{\"title\":\"[모임하루] 시험 알림\","
+                + "\"body\":\"이 기기에서 알림을 잘 받고 있어요\","
+                + "\"url\":\"/me\"}";
 
         // [추가]2026.12.25권성애 findAll() → findAllByMemberId(memberId)
         List<PushSubscription> subscriptions = pushSubscriptionRepository.findAllByMemberId(memberId);

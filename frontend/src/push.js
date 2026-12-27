@@ -4,7 +4,7 @@
 //
 //   ① registerServiceWorker : /sw.js 등록
 //   ② subscribePush         : 알림 권한 → 서버 공개키 받기 → 구독 → 서버에 저장
-//   ③ requestTestPush       : 서버에 "테스트 알림 보내 줘" 요청
+//   ③ requestTestPush       : 서버에 "시험 알림 보내 줘" 요청 ([추가]2026.12.27권성애 16번 정식 기능, 1분에 한 번)
 //   [추가]2026.12.26권성애 ④ getPushStatus : 이 기기 알림 상태 (홈 화면에 표시)
 // =====================================================================
 
@@ -60,9 +60,13 @@ export async function subscribePush() {
   return json.endpoint
 }
 
-// ③ 테스트 발송 요청 → 접수 성공 건수
+// ③ 시험 알림 요청 → 접수 성공 건수
 export async function requestTestPush() {
   const response = await fetch('/api/push/test', { method: 'POST' })
+  // [추가]2026.12.27권성애 1분 안에 다시 누름 (서버 429)
+  if (response.status === 429) {
+    throw new Error('시험 알림은 1분에 한 번 보낼 수 있어요')
+  }
   if (!response.ok) {
     throw new Error('테스트 발송 요청에 실패했어요')
   }
@@ -70,13 +74,44 @@ export async function requestTestPush() {
   return successCount
 }
 
+// [추가]2026.12.27권성애 15번 이 기기가 무엇인지 (화면을 열 때마다 그 기기 · 브라우저에서 확인)
+//   inApp      : 카카오톡 · 인스타그램 · 페이스북 · 네이버 · 라인 앱 안의 브라우저 (안드로이드 · 아이폰 모두 푸시 안 됨)
+//   ios        : 아이폰 · 아이패드 (아이패드는 PC 사파리처럼 보일 때가 있어 터치 가능한 맥도 아이패드로 봄)
+//   iosVersion : 16.4 같은 숫자 (모르면 null)
+//   standalone : 홈 화면 아이콘으로 연 앱 모양인지 (주소창 없음)
+export function detectDevice() {
+  const ua = navigator.userAgent
+  const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\//i.test(ua)
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)
+  // "OS 17_2" → 17.2 (아이패드가 맥처럼 보이면 버전을 알 수 없음 → null)
+  const match = ua.match(/OS (\d+)_(\d+)/)
+  const iosVersion = ios && match ? Number(match[1]) + Number(match[2]) / 10 : null
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+  return { inApp, ios, iosVersion, standalone }
+}
+
 // [추가]2026.12.26권성애 ④ 이 기기 알림 상태
-//   'unsupported'  : 푸시를 못 쓰는 브라우저 (아이폰은 홈 화면에 추가한 앱으로 열어야 함)
+// [추가]2026.12.27권성애 15번 앞에 세 가지를 먼저 확인
+//   'inApp'          : 앱 안 브라우저 → 다른 브라우저로 열기 안내
+//   'iosOld'         : 아이폰 iOS 16.4 미만 → 업데이트 안내
+//   'iosNeedInstall' : 아이폰인데 홈 화면 앱이 아님 → 홈 화면 추가 3단계
+//   'unsupported'  : 그 밖에 푸시를 못 쓰는 브라우저
 //   'default'      : 아직 물어보지 않음 (팝업이 뜰 수 있음)
 //   'denied'       : 거절함 → 팝업이 다시 안 뜸, 사이트 설정에서 직접 허용해야 함
 //   'notConnected' : 허용은 했는데 이 기기 구독이 없음 (사이트 설정에서 허용만 하고 버튼을 안 누른 경우)
 //   'on'           : 허용 + 구독 있음
 export async function getPushStatus() {
+  // [추가]2026.12.27권성애 15번 — 앱 안 브라우저 → 아이폰 버전 → 아이폰 홈 화면 앱인지 순서로
+  const device = detectDevice()
+  if (device.inApp) {
+    return 'inApp'
+  }
+  if (device.ios && device.iosVersion !== null && device.iosVersion < 16.4) {
+    return 'iosOld'
+  }
+  if (device.ios && !device.standalone) {
+    return 'iosNeedInstall'
+  }
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
     return 'unsupported'
   }

@@ -1,6 +1,10 @@
 // =====================================================================
-// App.jsx : ★ 웹 푸시 테스트 화면 (임시) — 기능 개발 때 01 로그인 · 03 홈 화면으로 바뀜
+// App.jsx : 로그인 확인 · 주소별 화면 · "이 기기 알림" 칸
 // [추가]2026.12.16권성애
+// [추가]2026.12.27권성애 16번 임시 표시 정리 — 지금 하는 일
+//   ① 처음 열면 GET /api/member/me → 401 이면 01 로그인 화면, 200 이면 주소에 맞는 화면
+//   ② "이 기기 알림" 칸(pushCard)을 만들어 화면 12 내 정보로 넘김 (알림 허용하기 · 시험 알림 보내기)
+//   ③ 아래는 지금까지의 기록 (처음엔 웹 푸시 테스트 화면이었음)
 // [추가]2026.12.24권성애 01 로그인 화면 추가
 //   처음 열면 GET /api/member/me → 401 이면 로그인 화면, 200 이면 (지금은) 푸시 테스트 화면
 // [추가]2026.12.25권성애 로그인 뒤 주소로 화면 나누기 (react-router-dom)
@@ -33,6 +37,8 @@ import ScheduleCreatePage from './pages/ScheduleCreatePage.jsx'
 import InvitePage from './pages/InvitePage.jsx'
 // [추가]2026.12.25권성애 로그인 버튼 3개 (카카오 · 네이버 · 구글)
 import LoginButtons from './LoginButtons.jsx'
+// [추가]2026.12.27권성애 15번 아이폰 · 앱 안 브라우저 안내
+import PushGuide from './PushGuide.jsx'
 
 // [추가]2026.12.26권성애 휴대폰인지 (PC 에만 윈도우 알림 설정 안내를 붙이려고)
 const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent)
@@ -45,6 +51,10 @@ const PUSH_STATUS_TEXT = {
   denied: '꺼짐',
   notConnected: '연결 안 됨',
   on: '켜짐',
+  // [추가]2026.12.27권성애 15번
+  iosNeedInstall: '홈 화면에 추가 필요',
+  iosOld: 'iOS 업데이트 필요',
+  inApp: '다른 브라우저로 열기',
 }
 
 export default function App() {
@@ -130,7 +140,11 @@ export default function App() {
     } else if (status === 'on') {
       setMessage(isMobile ? '이 기기에서 알림을 받아요' : '이 기기에서 알림을 받아요. PC 는 윈도우 설정 → 시스템 → 알림에서 Chrome · Edge 가 켜짐이어야 보여요')
     } else if (status === 'unsupported') {
-      setMessage('아이폰은 사파리 공유 버튼 → "홈 화면에 추가" 후 그 아이콘으로 열어야 알림이 와요')
+      // [추가]2026.12.27권성애 아이폰 안내는 PushGuide 로 옮김 → 그 밖의 브라우저 글
+      setMessage('이 브라우저는 알림을 받을 수 없어요. 크롬 · 삼성 인터넷 · 엣지 · 사파리로 열어 주세요')
+    } else {
+      // [추가]2026.12.27권성애 iosNeedInstall · iosOld · inApp 은 PushGuide 가 단계로 안내 (글 없음)
+      setMessage('')
     }
   }
 
@@ -165,7 +179,8 @@ export default function App() {
   function handleTestPush() {
     run(async () => {
       const count = await requestTestPush()
-      setMessage(count > 0 ? `${count}개 기기로 보냈어요. 알림과 진동을 확인해 보세요` : '보낼 구독이 없어요. 먼저 알림을 허용해 주세요')
+      // [추가]2026.12.27권성애 PC 는 진동이 없어 "알림이 오는지"로 (1분 안에 다시 누르면 requestTestPush 가 안내 글로 던짐)
+      setMessage(count > 0 ? `${count}개 기기로 보냈어요. 알림이 오는지 확인해 보세요` : '보낼 구독이 없어요. 먼저 알림을 허용해 주세요')
     })
   }
 
@@ -216,16 +231,20 @@ export default function App() {
         <span className="push-status">이 기기 알림: <b>{PUSH_STATUS_TEXT[pushStatus]}</b></span>
         {pushStatus === 'on' && <span className="push-toggle-text">{pushOpen ? '접기 ▲' : '펼치기 ▼'}</span>}
       </button>
-      {pushBodyOpen && <p className="message">{message}</p>}
-      {pushStatus !== 'on' && pushStatus !== 'unsupported' && (
+      {/* [추가]2026.12.27권성애 글이 없을 때(PushGuide 가 안내)는 빈 줄도 안 보이게 */}
+      {pushBodyOpen && message && <p className="message">{message}</p>}
+      {/* [추가]2026.12.27권성애 15번 아이폰 홈 화면 추가 · iOS 업데이트 · 다른 브라우저로 열기 (그 밖의 상태는 아무것도 안 그림) */}
+      <PushGuide status={pushStatus} />
+      {/* [추가]2026.12.27권성애 [알림 허용하기]는 허용할 수 있는 3가지 상태에서만 */}
+      {(pushStatus === 'default' || pushStatus === 'denied' || pushStatus === 'notConnected') && (
         <button className="button button-primary" onClick={handleSubscribe} disabled={busy}>
           알림 허용하기
         </button>
       )}
-      {/* ★ 임시: 테스트 발송 (16번 임시 기능 삭제 때 지움) */}
+      {/* [추가]2026.12.27권성애 16번 임시 [테스트 발송] → 정식 [시험 알림 보내기] (켜짐 + 펼쳤을 때) */}
       {pushStatus === 'on' && pushOpen && (
         <button className="button" onClick={handleTestPush} disabled={busy}>
-          테스트 발송
+          시험 알림 보내기
         </button>
       )}
     </div>

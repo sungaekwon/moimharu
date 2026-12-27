@@ -21,6 +21,16 @@ import { TIME_SLOTS, dateLabel, timeLabel, toDateValue, fromDateValue, weekLabel
 import { moodLabel } from '../clubLabel.js'
 import TabBar from '../TabBar.jsx'
 
+// [추가]2026.12.27권성애 15번 홈 맨 위 한 줄 (이 기기 알림 상태별 글 · 링크 글자) — 켜짐 · 확인 중 · 못 받는 브라우저는 없음
+const PUSH_NOTICE = {
+  default: ['알림이 꺼져 있어요', '내 정보에서 켜기 ›'],
+  denied: ['알림이 꺼져 있어요', '내 정보에서 켜기 ›'],
+  notConnected: ['알림이 꺼져 있어요', '내 정보에서 켜기 ›'],
+  iosNeedInstall: ['아이폰은 홈 화면에 추가해야 알림이 와요', '방법 보기 ›'],
+  iosOld: ['이 아이폰은 알림을 받을 수 없어요', '자세히 ›'],
+  inApp: ['카카오톡 안에서는 알림을 못 받아요', '방법 보기 ›'],
+}
+
 // [추가]2026.12.27권성애 pushCard · onLogout → pushStatus
 export default function HomePage({ member, pushStatus }) {
   const navigate = useNavigate()
@@ -145,9 +155,10 @@ export default function HomePage({ member, pushStatus }) {
     // [추가]2026.12.27권성애 page-tab = 아래 탭 바에 내용이 가리지 않게 아래 여백
     <main className="page page-left page-tab">
       {/* [추가]2026.12.27권성애 이 기기 알림이 켜짐이 아니면 한 줄 안내 (확인 중 · 못 받는 브라우저는 안 보임) */}
-      {(pushStatus === 'default' || pushStatus === 'denied' || pushStatus === 'notConnected') && (
+      {/* [추가]2026.12.27권성애 15번 상태마다 글이 다름 (PUSH_NOTICE) */}
+      {PUSH_NOTICE[pushStatus] && (
         <p className="notice">
-          알림이 꺼져 있어요 <Link to="/me" className="record-link">내 정보에서 켜기 ›</Link>
+          {PUSH_NOTICE[pushStatus][0]} <Link to="/me" className="record-link">{PUSH_NOTICE[pushStatus][1]}</Link>
         </p>
       )}
 

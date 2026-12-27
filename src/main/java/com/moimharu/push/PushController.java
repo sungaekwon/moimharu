@@ -57,7 +57,8 @@ public class PushController {
         return ResponseEntity.ok(Map.of("result", "deleted"));
     }
 
-    // ★ 임시 API: POST /api/push/test — 테스트 알림 (기능 개발이 끝나면 삭제)
+    // POST /api/push/test — 시험 알림 보내기 (내 기기 모두에, 1분에 한 번 — 다시 누르면 429)
+    // [추가]2026.12.27권성애 16번 임시 API → 정식 기능으로 남김 (주소 · 응답은 그대로)
     // [추가]2026.12.25권성애 저장된 구독 전부 → 로그인한 회원의 기기에만
     @PostMapping("/test")
     public Map<String, Integer> sendTestPush(@AuthenticationPrincipal MemberPrincipal principal) {
