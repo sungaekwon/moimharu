@@ -2,10 +2,13 @@
 // ClubListPage.jsx : 04 내 모임 목록 (주소 /club)
 // [추가]2026.12.25권성애
 //   종류 칩을 누르면 GET /api/club?type=종류 로 다시 불러옴 (전체 = type 없이)
+//   [추가]2026.12.27권성애 13번 아래 탭 바 (홈 · 모임 · 기록) — 탭 바에 홈이 있어 제목 줄 "‹ 홈"은 뺌
 // =====================================================================
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CLUB_TYPES, typeLabel, daysLabel } from '../clubLabel.js'
+// [추가]2026.12.27권성애 아래 탭 바
+import TabBar from '../TabBar.jsx'
 
 export default function ClubListPage() {
   // 선택한 종류 ('' = 전체)
@@ -33,9 +36,9 @@ export default function ClubListPage() {
   }, [type])
 
   return (
-    <main className="page page-left">
+    // [추가]2026.12.27권성애 page-tab = 아래 탭 바 여백
+    <main className="page page-left page-tab">
       <div className="topbar">
-        <Link to="/" className="back-link">‹ 홈</Link>
         <h1 className="page-title">내 모임</h1>
       </div>
 
@@ -69,6 +72,8 @@ export default function ClubListPage() {
       <Link to="/club/new" className="button button-primary button-link">
         + 모임 만들기
       </Link>
+      {/* [추가]2026.12.27권성애 아래 탭 바 */}
+      <TabBar />
     </main>
   )
 }

@@ -120,3 +120,18 @@ export function getThisMonday(date = new Date()) {
   monday.setDate(monday.getDate() - diff)
   return monday
 }
+
+// [추가]2026.12.27권성애 13번 하루 돌아보기 — 기분 5단계 (서버 Mood enum 이름 그대로)
+export const MOODS = [
+  { value: 'GREAT', label: '최고' },
+  { value: 'GOOD', label: '좋음' },
+  { value: 'SOSO', label: '보통' },
+  { value: 'BAD', label: '별로' },
+  { value: 'TIRED', label: '지침' },
+]
+
+// 'GOOD' → '좋음' (모르는 값은 그대로)
+export function moodLabel(value) {
+  const found = MOODS.find((m) => m.value === value)
+  return found ? found.label : value
+}

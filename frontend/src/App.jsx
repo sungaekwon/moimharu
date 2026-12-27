@@ -9,6 +9,7 @@
 //   /club/new    : 05 모임 만들기
 //   /club/:clubId: 07 모임 상세
 // [추가]2026.12.25권성애 /invite/:inviteCode : 06-2 초대 화면 (로그인 전에도 보임)
+// [추가]2026.12.27권성애 13번 /review?date= : 하루 돌아보기 · /record?month= : 내 기록
 // =====================================================================
 import { useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
@@ -20,6 +21,9 @@ import ClubDetailPage from './pages/ClubDetailPage.jsx'
 // [추가]2026.12.26권성애 12번 03 홈 · 09 할 일 추가
 import HomePage from './pages/HomePage.jsx'
 import TaskCreatePage from './pages/TaskCreatePage.jsx'
+// [추가]2026.12.27권성애 13번 하루 돌아보기 · 내 기록
+import ReviewPage from './pages/ReviewPage.jsx'
+import RecordPage from './pages/RecordPage.jsx'
 // [추가]2026.12.25권성애 10번 08 일정 만들기
 import ScheduleCreatePage from './pages/ScheduleCreatePage.jsx'
 // [추가]2026.12.25권성애 06-2 초대 화면
@@ -229,6 +233,9 @@ export default function App() {
       {/* [추가]2026.12.26권성애 03 홈 · 09 할 일 추가 */}
       <Route path="/" element={<HomePage member={member} pushCard={pushCard} onLogout={handleLogout} />} />
       <Route path="/task/new" element={<TaskCreatePage />} />
+      {/* [추가]2026.12.27권성애 13번 하루 돌아보기 · 내 기록 */}
+      <Route path="/review" element={<ReviewPage />} />
+      <Route path="/record" element={<RecordPage />} />
       <Route path="/club" element={<ClubListPage />} />
       <Route path="/club/new" element={<ClubCreatePage />} />
       <Route path="/club/:clubId" element={<ClubDetailPage />} />

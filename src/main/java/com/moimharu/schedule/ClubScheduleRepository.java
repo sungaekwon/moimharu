@@ -28,4 +28,15 @@ public interface ClubScheduleRepository extends JpaRepository<ClubSchedule, Long
             ORDER BY s.startTime
             """)
     List<ClubSchedule> findTomorrowByMemberId(@Param("memberId") Long memberId, @Param("tomorrow") LocalDate tomorrow);
+
+    // [추가]2026.12.27권성애 13번 기록 — 기간 안에서 내가 참석한 일정 (날짜 → 시간 순)
+    //   attendance 에는 날짜가 없어서 일정(club_schedule)의 날짜로 거름
+    @Query("""
+            SELECT s FROM ClubSchedule s
+            WHERE s.scheduleDate BETWEEN :start AND :end
+              AND s.clubScheduleId IN (SELECT a.clubScheduleId FROM Attendance a WHERE a.memberId = :memberId)
+            ORDER BY s.scheduleDate, s.startTime
+            """)
+    List<ClubSchedule> findAttendedByMemberId(@Param("memberId") Long memberId,
+                                              @Param("start") LocalDate start, @Param("end") LocalDate end);
 }

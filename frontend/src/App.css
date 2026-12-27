@@ -344,11 +344,11 @@ body {
    [추가]2026.12.25권성애 — 10번 일정 · 참석 (07 다가오는 일정, 08 일정 만들기)
    ===================================================================== */
 
-/* 안내 글자 상자 (오늘 이후 일정만 보여요) — 연한 파랑 바탕 + 왼쪽 선 */
+/* 안내 글자 상자 (오늘 이후 일정만 보여요) — 연한 파랑 바탕 */
+/* [추가]2026.12.27권성애 왼쪽 파랑 선(border-left) 삭제 — 연한 파랑 바탕만 */
 .notice {
   margin: 0 0 10px 0;
   padding: 10px 12px;
-  border-left: 3px solid #2563EB;
   border-radius: 8px;
   background: #EEF3FD;
   color: #33415C;
@@ -963,4 +963,272 @@ body {
   color: #2563EB;
   font-size: 14px;
   text-decoration: none;
+}
+
+/* =====================================================================
+   [추가]2026.12.27권성애 — 13번 하루 돌아보기 · 내 기록 · 아래 탭 바
+   ===================================================================== */
+
+/* 아래 탭 바가 있는 화면: 맨 아래 내용이 탭 바에 가리지 않게 */
+.page-tab {
+  padding-bottom: 88px;
+}
+
+/* 아래 탭 바 (화면 맨 아래에 고정) */
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid #E3E8F0;
+  background: #FFFFFF;
+}
+
+.tab-item {
+  flex: 1;
+  max-width: 140px;
+  padding: 14px 0;
+  color: #5B6475;
+  font-size: 15px;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* 지금 보고 있는 탭 */
+.tab-item-on {
+  color: #2563EB;
+  font-weight: 700;
+}
+
+/* 되돌리기 안내를 탭 바 위로 올림 (12번은 bottom: 24px) */
+.undo-toast {
+  bottom: 72px;
+}
+
+/* 홈 돌아보기 카드 (내일 모임 카드와 간격) */
+.review-card {
+  margin-bottom: 12px;
+}
+
+/* "좋음 · 아침산책 다녀와서…" */
+.record-review {
+  margin: 6px 0 0 0;
+  font-size: 14px;
+}
+
+/* "쓰러 가기 ›" · "돌아보기 고치기 ›" */
+.record-link {
+  display: inline-block;
+  margin-top: 6px;
+  color: #2563EB;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+/* 돌아보기 화면 맨 위 "오늘 12/27(일) · 할 일 2 / 3 완료" */
+.review-date {
+  margin: 0 0 12px 0;
+  color: #5B6475;
+  font-size: 14px;
+}
+
+/* 기분 버튼 5개 한 줄 */
+.mood-row {
+  display: flex;
+  gap: 6px;
+}
+
+.mood-button {
+  flex: 1;
+  padding: 10px 0;
+  border: 1px solid #E3E8F0;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #141A26;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+/* 고른 기분 */
+.mood-button-on {
+  border-color: #2563EB;
+  background: #2563EB;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.mood-button:disabled {
+  opacity: 0.6;
+}
+
+/* 메모 칸 (여러 줄) */
+.review-memo {
+  height: 88px;
+  padding-top: 10px;
+  resize: none;
+  font-family: inherit;
+}
+
+/* "12 / 200" */
+.memo-count {
+  display: block;
+  margin-top: 4px;
+  color: #8A93A5;
+  font-size: 12px;
+  text-align: right;
+}
+
+/* 기록 제목 줄의 "2026년 12월" */
+.record-month {
+  min-width: 84px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* 이번 달 요약 3칸 */
+.record-summary {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 12px 0;
+}
+
+.record-summary-item {
+  flex: 1;
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid #E3E8F0;
+  color: #5B6475;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* 요약 숫자는 크게 */
+.record-summary-item b {
+  display: block;
+  margin-top: 2px;
+  color: #141A26;
+  font-size: 18px;
+}
+
+/* 월 달력 (7칸씩 줄 바꿈) */
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+/* 월 ~ 일 */
+.calendar-head {
+  color: #8A93A5;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* 날짜 칸: 날짜 · 완료율 · 점 */
+.calendar-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0;
+  border: 1px solid #E3E8F0;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #141A26;
+  font-family: inherit;
+}
+
+/* 아직 오지 않은 날 (누를 수 없음) */
+.calendar-day:disabled {
+  opacity: 0.35;
+}
+
+/* 오늘 (고르지 않았을 때) */
+.calendar-day-today {
+  border-color: #2563EB;
+}
+
+/* 고른 날 */
+.calendar-day-selected {
+  border-color: #2563EB;
+  background: #2563EB;
+  color: #FFFFFF;
+}
+
+.calendar-number {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 완료율 % (할 일이 없는 날은 빈칸이지만 높이는 유지) */
+.calendar-rate {
+  min-height: 14px;
+  font-size: 11px;
+}
+
+/* 고른 칸(파랑 바탕)의 돌아보기 점은 흰색 — .week-dot 을 같이 씀 */
+.calendar-day-selected .week-dot {
+  background: #FFFFFF;
+}
+
+.calendar-day-selected .week-dot-empty {
+  background: transparent;
+}
+
+/* 그날 상세 카드 */
+.record-day {
+  margin-top: 8px;
+}
+
+/* 상세의 할 일 한 줄 */
+.record-task {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+  font-size: 14px;
+}
+
+/* =====================================================================
+   [추가]2026.12.27권성애 — 13번 기록 다듬기 (요약 한 상자 · 기분 줄 · 달력 범례)
+   ===================================================================== */
+
+/* 요약 3칸 + 기분 줄을 감싸는 흰 상자 */
+.record-summary-box {
+  margin: 8px 0 12px 0;
+  padding: 8px;
+  border: 1px solid #E3E8F0;
+  border-radius: 12px;
+  background: #FFFFFF;
+}
+
+/* 상자 안에서는 칸마다 테두리 없이 */
+.record-summary-box .record-summary {
+  margin: 0;
+}
+
+.record-summary-box .record-summary-item {
+  padding: 2px 4px;
+  border: none;
+}
+
+/* 상자 안 아랫줄 "기분 · 좋음 1 · 보통 1" */
+.record-mood {
+  margin: 8px 0 0 0;
+  padding-top: 8px;
+  border-top: 1px solid #E3E8F0;
+  color: #33415C;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* 달력 아래 오른쪽 범례 "% 완료율 · ● 돌아보기 · 개 미리 적은 할 일" */
+.calendar-legend {
+  margin: 6px 0 0 0;
+  color: #8A93A5;
+  font-size: 12px;
+  text-align: right;
 }

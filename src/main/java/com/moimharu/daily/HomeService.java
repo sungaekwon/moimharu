@@ -14,6 +14,7 @@ import com.moimharu.club.ClubRepository;
 import com.moimharu.club.entity.Club;
 import com.moimharu.daily.dto.DailyTaskResponse;
 import com.moimharu.daily.dto.HomeResponse;
+import com.moimharu.daily.entity.DailyReview;
 import com.moimharu.daily.entity.DailyTask;
 import com.moimharu.schedule.ClubScheduleRepository;
 import com.moimharu.schedule.entity.ClubSchedule;
@@ -31,6 +32,8 @@ public class HomeService {
     private final DailyTaskRepository dailyTaskRepository;
     private final ClubScheduleRepository clubScheduleRepository;
     private final ClubRepository clubRepository;
+    // [추가]2026.12.27권성애 13번 홈 "오늘 돌아보기" 카드
+    private final DailyReviewRepository dailyReviewRepository;
 
     @Transactional(readOnly = true)
     public HomeResponse getHome(Long memberId, LocalDate date) {
@@ -71,6 +74,10 @@ public class HomeService {
                         s.getClubScheduleId(), s.getScheduleDate(), s.getStartTime(), s.getPlace()))
                 .toList();
 
-        return new HomeResponse(date, taskItems, doneCount, tasks.size(), taskDates, tomorrowItems);
+        // [추가]2026.12.27권성애 5) 고른 날짜의 돌아보기 (홈은 묶음 API 1개 — 따로 부르지 않게 여기에 같이)
+        DailyReview review = dailyReviewRepository.findByMemberIdAndReviewDate(memberId, date).orElse(null);
+
+        return new HomeResponse(date, taskItems, doneCount, tasks.size(), taskDates, tomorrowItems,
+                review == null ? null : review.getMood(), review == null ? null : review.getMemo());
     }
 }
