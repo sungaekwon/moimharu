@@ -4,16 +4,23 @@
 //   홈(/) · 내 모임(/club) · 내 기록(/record) 세 화면에만 붙임 (상세 · 추가 화면은 제목 줄 ‹ / 홈)
 //   14번 때 "내 정보"(화면 12)를 넣어 4개로
 // =====================================================================
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation } from "react-router-dom";
 
 const TABS = [
-  { to: '/', label: '홈' },
-  { to: '/club', label: '모임' },
-  { to: '/record', label: '기록' },
-]
+  { to: "/", label: "홈" },
+  { to: "/club", label: "모임" },
+  { to: "/record", label: "기록" },
+];
 
 export default function TabBar() {
-  const location = useLocation()
+  const location = useLocation();
+
+  // [추가]2026.12.27권성애 지금 탭인지: 홈은 / 만, 나머지는 그 주소로 시작하면 (/club/2 상세도 "모임")
+  function isOn(to) {
+    return to === "/"
+      ? location.pathname === "/"
+      : location.pathname.startsWith(to);
+  }
 
   return (
     <nav className="tab-bar">
@@ -21,11 +28,11 @@ export default function TabBar() {
         <Link
           key={tab.to}
           to={tab.to}
-          className={location.pathname === tab.to ? 'tab-item tab-item-on' : 'tab-item'}
+          className={isOn(tab.to) ? "tab-item tab-item-on" : "tab-item"}
         >
           {tab.label}
         </Link>
       ))}
     </nav>
-  )
+  );
 }
