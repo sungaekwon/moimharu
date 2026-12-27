@@ -1,18 +1,28 @@
 package com.moimharu.member;
 
+import java.time.LocalTime;
+import java.util.List;
+
+import com.moimharu.member.dto.MemberAlarmRequest;
 import com.moimharu.member.dto.MemberResponse;
 import com.moimharu.member.entity.LoginProvider;
 import com.moimharu.member.entity.Member;
 import com.moimharu.member.entity.MemberLogin;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 // [추가]2026.12.24권성애 — 회원 업무 (12/15 설계: getMember · findOrCreateByKakao)
-//   updateAlarm · withdrawMember 는 12 내 정보 화면을 만들 때 추가
+//   [추가]2026.12.27권성애 14번 화면 12 내 정보: changeAlarm (설계의 updateAlarm), withdrawMember 는 나중에
 @Service
 @RequiredArgsConstructor
 public class MemberService {
+
+    // [추가]2026.12.27권성애 돌아보기 알림 시각은 이 4개만 (스케줄러가 20 ~ 23시 정각에 돎)
+    private static final List<LocalTime> REVIEW_ALARM_TIMES =
+            List.of(LocalTime.of(20, 0), LocalTime.of(21, 0), LocalTime.of(22, 0), LocalTime.of(23, 0));
 
     private final MemberRepository memberRepository;
     // [추가]2026.12.25권성애 로그인 방법(카카오 · 구글 · 네이버) 표
@@ -31,7 +41,24 @@ public class MemberService {
                 member.isAttendAlarmOn(),
                 member.isScheduleCancelAlarmOn(),
                 member.isReviewAlarmOn(),
-                member.getReviewAlarmTime());
+                member.getReviewAlarmTime(),
+                // [추가]2026.12.27권성애 연결된 로그인 방법
+                memberLoginRepository.findAllByMemberIdOrderByCreatedAt(memberId).stream()
+                        .map(MemberLogin::getProvider)
+                        .toList());
+    }
+
+    // [추가]2026.12.27권성애 알림 설정 저장: 시간이 4개 중 하나인지(400) → 저장 (스위치를 하나 바꿔도 전체를 보냄)
+    @Transactional
+    public void changeAlarm(Long memberId, MemberAlarmRequest request) {
+        if (!REVIEW_ALARM_TIMES.contains(request.reviewAlarmTime())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "돌아보기 알림 시간은 오후 8 · 9 · 10 · 11시 중에서 골라요");
+        }
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "회원 정보가 없어요"));
+        // 트랜잭션 안이라 변경 감지로 UPDATE
+        member.changeAlarm(request.newScheduleAlarmOn(), request.attendAlarmOn(), request.scheduleCancelAlarmOn(),
+                request.reviewAlarmOn(), request.reviewAlarmTime());
     }
 
     // [추가]2026.12.25권성애 findOrCreateByKakao → findOrCreateBySocial (카카오 · 구글 · 네이버 공통)

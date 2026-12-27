@@ -16,7 +16,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { typeLabel, daysLabel, dateLabel, timeLabel } from "../clubLabel.js";
-import { typeLabel, daysLabel, dateLabel, timeLabel } from "../clubLabel.js";
 // [추가]2026.12.27권성애 아래 탭 바 (제목 줄 오른쪽 "홈" 대신)
 import TabBar from "../TabBar.jsx";
 

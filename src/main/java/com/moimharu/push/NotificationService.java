@@ -109,6 +109,16 @@ public class NotificationService {
                 toPayload("[" + club.getName() + "] 일정 취소", body, "/club/" + club.getClubId()));
     }
 
+    // [추가]2026.12.27권성애 14번 돌아보기 알림 — 한 사람에게, 하루 한 번 (target_key = 날짜, 유니크라 다시 돌아도 안 겹침)
+    //   ReviewAlarmScheduler 가 오후 8 ~ 11시 정각에 부름 (스케줄러 스레드)
+    //   예) [모임하루] 오늘 하루 어땠나요? / 할 일 2 / 3 완료 · 돌아보기를 남겨 보세요
+    public void notifyReview(Long memberId, LocalDate date, int doneCount, int totalCount) {
+        String body = (totalCount == 0 ? "오늘은 할 일이 없었어요" : "할 일 " + doneCount + " / " + totalCount + " 완료")
+                + " · 돌아보기를 남겨 보세요";
+        sendAll(List.of(memberId), NotificationType.REVIEW_REMINDER, date.toString(),
+                toPayload("[모임하루] 오늘 하루 어땠나요?", body, "/review?date=" + date));
+    }
+
     // 받는 사람 고르기: 이 모임 알림 켬 → (onlyIds 가 있으면 그 안에서만) → 본인 빼기 → 종류별 칸 켬
     private List<Long> receiverIds(Long clubId, Long excludeId, Predicate<Member> typeAlarmOn, Collection<Long> onlyIds) {
         List<Long> clubAlarmIds = clubMemberRepository.findAlarmMemberIds(clubId).stream()

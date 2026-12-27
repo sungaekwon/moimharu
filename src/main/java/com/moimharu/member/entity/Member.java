@@ -72,6 +72,16 @@ public class Member {
         return member;
     }
 
+    // [추가]2026.12.27권성애 14번 화면 12 내 정보 — 알림 설정 저장 (스위치 4개 + 돌아보기 시간)
+    public void changeAlarm(boolean newScheduleAlarmOn, boolean attendAlarmOn, boolean scheduleCancelAlarmOn,
+                            boolean reviewAlarmOn, LocalTime reviewAlarmTime) {
+        this.newScheduleAlarmOn = newScheduleAlarmOn;
+        this.attendAlarmOn = attendAlarmOn;
+        this.scheduleCancelAlarmOn = scheduleCancelAlarmOn;
+        this.reviewAlarmOn = reviewAlarmOn;
+        this.reviewAlarmTime = reviewAlarmTime;
+    }
+
     // 다시 로그인할 때 닉네임이 바뀌었으면 맞추기
     public void changeNickname(String nickname) {
         this.nickname = nickname;

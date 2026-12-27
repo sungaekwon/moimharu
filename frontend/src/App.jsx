@@ -10,6 +10,7 @@
 //   /club/:clubId: 07 모임 상세
 // [추가]2026.12.25권성애 /invite/:inviteCode : 06-2 초대 화면 (로그인 전에도 보임)
 // [추가]2026.12.27권성애 13번 /review?date= : 하루 돌아보기 · /record?month= : 내 기록
+// [추가]2026.12.27권성애 14번 /me : 화면 12 내 정보 (이 기기 알림 칸 · 로그아웃을 홈에서 옮김)
 // =====================================================================
 import { useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
@@ -24,6 +25,8 @@ import TaskCreatePage from './pages/TaskCreatePage.jsx'
 // [추가]2026.12.27권성애 13번 하루 돌아보기 · 내 기록
 import ReviewPage from './pages/ReviewPage.jsx'
 import RecordPage from './pages/RecordPage.jsx'
+// [추가]2026.12.27권성애 14번 화면 12 내 정보
+import MyPage from './pages/MyPage.jsx'
 // [추가]2026.12.25권성애 10번 08 일정 만들기
 import ScheduleCreatePage from './pages/ScheduleCreatePage.jsx'
 // [추가]2026.12.25권성애 06-2 초대 화면
@@ -203,6 +206,7 @@ export default function App() {
 
   // [추가]2026.12.26권성애 임시 홈(웹 푸시 테스트) → 03 진짜 홈(HomePage.jsx)
   //   "이 기기 알림" 칸만 여기서 만들어 홈 맨 아래로 넘김 (알림 상태 · 버튼은 App 이 관리, 화면 12 때 옮김)
+  // [추가]2026.12.27권성애 14번 홈 → 화면 12 내 정보(MyPage)로 넘김. 홈에는 pushStatus 만 (꺼짐 한 줄 안내)
   // [추가]2026.12.26권성애 켜짐이 아니면(할 일이 있는 상태) 숨기지 않고 펼침
   const pushBodyOpen = pushOpen || pushStatus !== 'on'
   const pushCard = (
@@ -231,11 +235,14 @@ export default function App() {
   return (
     <Routes>
       {/* [추가]2026.12.26권성애 03 홈 · 09 할 일 추가 */}
-      <Route path="/" element={<HomePage member={member} pushCard={pushCard} onLogout={handleLogout} />} />
+      {/* [추가]2026.12.27권성애 홈은 pushCard · onLogout 대신 pushStatus (알림이 켜짐이 아니면 맨 위 한 줄) */}
+      <Route path="/" element={<HomePage member={member} pushStatus={pushStatus} />} />
       <Route path="/task/new" element={<TaskCreatePage />} />
       {/* [추가]2026.12.27권성애 13번 하루 돌아보기 · 내 기록 */}
       <Route path="/review" element={<ReviewPage />} />
       <Route path="/record" element={<RecordPage />} />
+      {/* [추가]2026.12.27권성애 14번 화면 12 내 정보 */}
+      <Route path="/me" element={<MyPage pushCard={pushCard} onLogout={handleLogout} />} />
       <Route path="/club" element={<ClubListPage />} />
       <Route path="/club/new" element={<ClubCreatePage />} />
       <Route path="/club/:clubId" element={<ClubDetailPage />} />

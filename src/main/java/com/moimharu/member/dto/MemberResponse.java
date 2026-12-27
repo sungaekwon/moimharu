@@ -1,6 +1,9 @@
 package com.moimharu.member.dto;
 
 import java.time.LocalTime;
+import java.util.List;
+
+import com.moimharu.member.entity.LoginProvider;
 
 // [추가]2026.12.24권성애 — GET /api/member/me 응답 (로그인한 내 정보)
 //   예) {"memberId":1,"nickname":"성애","clubAlarmOn":true,"reviewAlarmOn":true,"reviewAlarmTime":"22:00:00"}
@@ -12,5 +15,7 @@ public record MemberResponse(
         boolean attendAlarmOn,
         boolean scheduleCancelAlarmOn,
         boolean reviewAlarmOn,
-        LocalTime reviewAlarmTime) {
+        LocalTime reviewAlarmTime,
+        // [추가]2026.12.27권성애 14번 내 정보 — 연결된 로그인 방법 ["KAKAO"] (나중에 계정 연결하면 여러 개)
+        List<LoginProvider> loginProviders) {
 }

@@ -7,6 +7,7 @@ public enum NotificationType {
     // 참석 — 참석한 본인을 뺀 모임 멤버에게 (같은 사람 · 같은 일정은 한 번만)
     ATTEND,
     // 일정 취소 — 그 일정에 참석한 사람에게 (지운 사람 빼고)
-    SCHEDULE_CANCEL
-    // 14번 오후 10시 알림 때 DAILY_REVIEW 추가
+    SCHEDULE_CANCEL,
+    // [추가]2026.12.27권성애 14번 돌아보기 알림 — 그날 돌아보기를 안 쓴 사람에게 하루 한 번 (target_key = 날짜 "2026-12-27")
+    REVIEW_REMINDER
 }
