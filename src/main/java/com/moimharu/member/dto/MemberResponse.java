@@ -14,6 +14,8 @@ public record MemberResponse(
         boolean newScheduleAlarmOn,
         boolean attendAlarmOn,
         boolean scheduleCancelAlarmOn,
+        // [추가]2026.12.28권성애 19번 모임 나감 (모임장)
+        boolean clubLeaveAlarmOn,
         boolean reviewAlarmOn,
         LocalTime reviewAlarmTime,
         // [추가]2026.12.27권성애 14번 내 정보 — 연결된 로그인 방법 ["KAKAO"] (나중에 계정 연결하면 여러 개)

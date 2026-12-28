@@ -2,6 +2,7 @@ package com.moimharu.push;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.format.TextStyle;
 import java.util.Collection;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.function.Predicate;
 import com.moimharu.club.ClubMemberRepository;
 import com.moimharu.club.ClubRepository;
 import com.moimharu.club.entity.Club;
+import com.moimharu.club.event.ClubLeftEvent;
 import com.moimharu.member.MemberRepository;
 import com.moimharu.member.entity.Member;
 import com.moimharu.push.entity.NotificationLog;
@@ -112,6 +114,23 @@ public class NotificationService {
 
         sendAll(receiverIds, NotificationType.SCHEDULE_CANCEL, String.valueOf(event.scheduleId()),
                 toPayload("[" + club.getName() + "] 일정 취소", body, "/club/" + club.getClubId()));
+    }
+
+    // [추가]2026.12.28권성애 19번 모임 나감 — 모임장에게만 (이 모임 알림 켬 + 모임 나감 알림 켬)
+    //   멤버 줄은 이미 지워짐 → 이벤트에 담아 둔 닉네임으로
+    //   예) [아침산책] 모임 나감 / ○○님이 모임을 나갔어요
+    public void notifyClubLeave(ClubLeftEvent event) {
+        Club club = clubRepository.findById(event.clubId()).orElse(null);
+        if (club == null) {
+            return;
+        }
+        List<Long> receiverIds = receiverIds(club.getClubId(), event.leaverId(), Member::isClubLeaveAlarmOn,
+                List.of(event.leaderId()));
+        String targetKey = event.clubId() + ":" + event.leaverId() + ":" + LocalDate.now(ZoneId.of("Asia/Seoul"));
+
+        sendAll(receiverIds, NotificationType.CLUB_LEAVE, targetKey,
+                toPayload("[" + club.getName() + "] 모임 나감", event.leaverNickname() + "님이 모임을 나갔어요",
+                        "/club/" + club.getClubId()));
     }
 
     // [추가]2026.12.27권성애 14번 돌아보기 알림 — 한 사람에게, 하루 한 번 (target_key = 날짜, 유니크라 다시 돌아도 안 겹침)

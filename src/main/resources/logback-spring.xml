@@ -15,9 +15,13 @@
     <!-- 로그 폴더: 서버(prod)는 /app/logs, 그 밖(local)은 logs -->
     <springProfile name="prod">
         <property name="LOG_DIR" value="/app/logs"/>
+        <!-- [추가]2026.12.28권성애 서버 화면(docker logs)은 UTF-8 -->
+        <property name="CONSOLE_CHARSET" value="UTF-8"/>
     </springProfile>
     <springProfile name="!prod">
         <property name="LOG_DIR" value="logs"/>
+        <!-- [추가]2026.12.28권성애 내 PC 화면은 윈도우 콘솔 글자 방식(보통 MS949)을 따라감 → 한글 안 깨짐 -->
+        <property name="CONSOLE_CHARSET" value="${stdout.encoding:-UTF-8}"/>
     </springProfile>
 
     <!-- 한 줄 모양: 시각 수준 [스레드] [req=요청번호] 클래스 : 내용 (예외가 있으면 아래 줄에 붙음) -->
@@ -28,7 +32,8 @@
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
             <pattern>${LOG_PATTERN}</pattern>
-            <charset>UTF-8</charset>
+            <!-- [추가]2026.12.28권성애 UTF-8 고정 → 위 프로필별 값으로 (파일 두 개는 그대로 UTF-8) -->
+            <charset>${CONSOLE_CHARSET}</charset>
         </encoder>
     </appender>
 

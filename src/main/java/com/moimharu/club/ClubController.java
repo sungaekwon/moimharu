@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -75,6 +76,16 @@ public class ClubController {
             @PathVariable("clubId") Long clubId,
             @Valid @RequestBody ClubAlarmRequest request) {
         clubService.changeClubAlarm(principal.getMemberId(), clubId, request.alarmOn());
+        return ResponseEntity.noContent().build();
+    }
+
+    // [추가]2026.12.28권성애 19번 DELETE /api/club/{clubId}/member — 모임 나가기 (나 자신만) → 204
+    //   400 모임장 / 404 모임 없음 · 이미 멤버 아님
+    @DeleteMapping("/{clubId}/member")
+    public ResponseEntity<Void> leaveClub(
+            @AuthenticationPrincipal MemberPrincipal principal,
+            @PathVariable("clubId") Long clubId) {
+        clubService.leaveClub(principal.getMemberId(), clubId);
         return ResponseEntity.noContent().build();
     }
 }

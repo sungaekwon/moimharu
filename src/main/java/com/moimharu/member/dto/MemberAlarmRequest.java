@@ -12,6 +12,8 @@ public record MemberAlarmRequest(
         @NotNull Boolean newScheduleAlarmOn,
         @NotNull Boolean attendAlarmOn,
         @NotNull Boolean scheduleCancelAlarmOn,
+        // [추가]2026.12.28권성애 19번 모임 나감 (모임장)
+        @NotNull Boolean clubLeaveAlarmOn,
         @NotNull Boolean reviewAlarmOn,
         // "22:00" — 오후 8 · 9 · 10 · 11시만 (서비스에서 확인)
         @NotNull LocalTime reviewAlarmTime) {

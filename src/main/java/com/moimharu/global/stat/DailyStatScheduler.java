@@ -34,6 +34,7 @@ public class DailyStatScheduler {
 
     // 23:55 = 그날 숫자가 거의 다 모인 뒤 · 자정 전 (돌아보기 알림 23시와 안 겹침)
     @Scheduled(cron = "0 55 23 * * *", zone = "Asia/Seoul")
+    // @Scheduled(cron = "0 * * * * *", zone = "Asia/Seoul")
     @Transactional(readOnly = true)
     public void logDailyStat() {
         LocalDate today = LocalDate.now(SEOUL);
@@ -43,14 +44,18 @@ public class DailyStatScheduler {
         long newMember = count("SELECT COUNT(m) FROM Member m WHERE m.createdAt >= :start", "start", start);
         long activeMember = count("SELECT COUNT(m) FROM Member m WHERE m.lastSeenAt >= :start", "start", start);
         long taskCount = count("SELECT COUNT(t) FROM DailyTask t WHERE t.taskDate = :day", "day", today);
-        long taskDone = count("SELECT COUNT(t) FROM DailyTask t WHERE t.taskDate = :day AND t.done = true", "day", today);
+        long taskDone = count("SELECT COUNT(t) FROM DailyTask t WHERE t.taskDate = :day AND t.done = true", "day",
+                today);
         long reviewCount = count("SELECT COUNT(r) FROM DailyReview r WHERE r.reviewDate = :day", "day", today);
         long sent = countNotification(NotificationStatus.SENT, start);
         long failed = countNotification(NotificationStatus.FAILED, start);
         long errorLog = errorLogSinceLast();
 
-        log.info("하루 지표 {} · 회원 {}(+{}) · 오늘 쓴 사람 {} · 할 일 {}(완료 {}) · 돌아보기 {} · 알림 SENT {} FAILED {} · 오류 로그 {}",
-                today, memberCount, newMember, activeMember, taskCount, taskDone, reviewCount, sent, failed, errorLog);
+        // [추가]2026.12.28권성애 18번 — 힙 사용량 · 상한 (MB). 날마다 쌓아서 계속 오르기만 하는지(누수) 보기
+        log.info(
+                "하루 지표 {} · 회원 {}(+{}) · 오늘 쓴 사람 {} · 할 일 {}(완료 {}) · 돌아보기 {} · 알림 SENT {} FAILED {} · 오류 로그 {} · 힙 {}MB/{}MB",
+                today, memberCount, newMember, activeMember, taskCount, taskDone, reviewCount, sent, failed, errorLog,
+                heapUsedMb(), heapMaxMb());
     }
 
     // COUNT JPQL 하나 실행 (파라미터 0개 또는 1개)
@@ -65,13 +70,14 @@ public class DailyStatScheduler {
     // 오늘 만들어진 알림 기록 중 상태별 개수
     private long countNotification(NotificationStatus status, LocalDateTime start) {
         return entityManager.createQuery(
-                        "SELECT COUNT(n) FROM NotificationLog n WHERE n.status = :status AND n.createdAt >= :start", Long.class)
+                "SELECT COUNT(n) FROM NotificationLog n WHERE n.status = :status AND n.createdAt >= :start", Long.class)
                 .setParameter("status", status)
                 .setParameter("start", start)
                 .getSingleResult();
     }
 
-    // Actuator 가 자동으로 세는 logback.events (level=error) — 지난번(어제 23:55 또는 앱 시작) 뒤로 늘어난 만큼
+    // Actuator 가 자동으로 세는 logback.events (level=error) — 지난번(어제 23:55 또는 앱 시작) 뒤로
+    // 늘어난 만큼
     private long errorLogSinceLast() {
         Counter counter = meterRegistry.find("logback.events").tag("level", "error").counter();
         if (counter == null) {
@@ -81,5 +87,19 @@ public class DailyStatScheduler {
         long diff = (long) (now - lastErrorCount);
         lastErrorCount = now;
         return diff;
+    }
+
+    // [추가]2026.12.28권성애 18번 — 지금 힙에서 쓰고 있는 양 (MB)
+    // totalMemory = JVM 이 OS 에서 받아 둔 힙, freeMemory = 그중 빈 곳 → 둘의 차이 = 실제로 쓰는 양
+    // (쓰레기 수거 직전이면 크게, 직후면 작게 나옴 → 하루 한 번 값은 "대략"으로 보고 며칠 흐름을 봄)
+    private long heapUsedMb() {
+        Runtime runtime = Runtime.getRuntime();
+        return (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024);
+    }
+
+    // [추가]2026.12.28권성애 18번 — 힙 상한 (MB) = JAVA_OPTS 의 -Xmx320m (GC 방식에 따라 조금 작게 보일
+    // 수 있음)
+    private long heapMaxMb() {
+        return Runtime.getRuntime().maxMemory() / (1024 * 1024);
     }
 }

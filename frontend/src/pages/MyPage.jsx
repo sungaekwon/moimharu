@@ -25,6 +25,8 @@ const ALARM_SWITCHES = [
   { key: 'newScheduleAlarmOn', label: '새 일정' },
   { key: 'attendAlarmOn', label: '참석' },
   { key: 'scheduleCancelAlarmOn', label: '일정 취소' },
+  // [추가]2026.12.28권성애 19번 내가 모임장인 모임에서 누가 나가면
+  { key: 'clubLeaveAlarmOn', label: '모임 나감 (모임장)' },
   { key: 'reviewAlarmOn', label: '돌아보기 알림' },
 ]
 
@@ -65,6 +67,8 @@ export default function MyPage({ pushCard, onLogout }) {
         newScheduleAlarmOn: next.newScheduleAlarmOn,
         attendAlarmOn: next.attendAlarmOn,
         scheduleCancelAlarmOn: next.scheduleCancelAlarmOn,
+        // [추가]2026.12.28권성애 19번
+        clubLeaveAlarmOn: next.clubLeaveAlarmOn,
         reviewAlarmOn: next.reviewAlarmOn,
         reviewAlarmTime: next.reviewAlarmTime,
       }),
@@ -94,6 +98,7 @@ export default function MyPage({ pushCard, onLogout }) {
             </p>
           </div>
 
+          {/* [추가]2026.12.28권성애 19번 스위치 5개 (모임 나감 추가) */}
           {/* 알림 받기 — 스위치 4개 (11번 "이 모임 알림" 스위치와 같은 모양) */}
           <div className="card card-left task-card">
             <div className="task-card-title">알림 받기</div>

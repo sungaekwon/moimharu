@@ -45,7 +45,9 @@ public class InviteService {
 
     // 06-2 [가입하기] — MEMBER 로 등록. 이미 멤버면 가입하지 않고 alreadyJoined = true
     // @return {"clubId": 모임 번호, "alreadyJoined": true/false} → 리액트가 07 상세로 이동
-    @Transactional
+    // [추가]2026.12.28권성애 19번 @Transactional 삭제 — 바깥 트랜잭션이 있으면 saveAndFlush 가 유니크에 걸릴 때
+    //   catch 로 잡아도 바깥 트랜잭션에 "롤백만 가능" 표시가 남아 커밋 순간 500 (UnexpectedRollbackException)
+    //   → 없애면 findClub · existsBy · saveAndFlush 가 각자 짧은 트랜잭션 → 실패한 저장 하나만 롤백되고 "이미 가입"으로 응답
     public Map<String, Object> joinClub(Long memberId, String inviteCode) {
         Club club = findClub(inviteCode);
         Long clubId = club.getClubId();

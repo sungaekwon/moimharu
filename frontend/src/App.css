@@ -7,9 +7,9 @@
 
 body {
   margin: 0;
-  background: #f4f6fa;
-  color: #141a26;
-  font-family: "Noto Sans KR", system-ui, sans-serif;
+  background: #F4F6FA;
+  color: #141A26;
+  font-family: 'Noto Sans KR', system-ui, sans-serif;
 }
 
 .page {
@@ -32,12 +32,12 @@ body {
 
 .subtitle {
   margin: 0 0 24px 0;
-  color: #5b6475;
+  color: #5B6475;
 }
 
 .card {
-  background: #ffffff;
-  border: 1px solid #e3e8f0;
+  background: #FFFFFF;
+  border: 1px solid #E3E8F0;
   border-radius: 16px;
   padding: 20px;
 }
@@ -53,24 +53,24 @@ body {
   width: 100%;
   height: 52px;
   margin-top: 10px;
-  border: 1px solid #2563eb;
+  border: 1px solid #2563EB;
   border-radius: 12px;
-  background: #ffffff;
-  color: #2563eb;
+  background: #FFFFFF;
+  color: #2563EB;
   font-size: 16px;
   font-weight: 700;
 }
 
 .button-primary {
-  background: #2563eb;
-  color: #ffffff;
+  background: #2563EB;
+  color: #FFFFFF;
 }
 
 /* [추가]2026.12.24권성애 카카오 로그인 버튼 (카카오가 정한 노랑 #FEE500, 글자 #191919)
    <a> 링크라서 글자 가운데 맞춤 · 밑줄 없애기를 따로 넣음 */
 .button-kakao {
-  border-color: #fee500;
-  background: #fee500;
+  border-color: #FEE500;
+  background: #FEE500;
   color: #191919;
   line-height: 52px;
   text-decoration: none;
@@ -81,7 +81,7 @@ body {
 .button-text {
   border: none;
   background: transparent;
-  color: #5b6475;
+  color: #5B6475;
   font-weight: 400;
 }
 
@@ -92,7 +92,7 @@ body {
 .hint {
   margin-top: 20px;
   font-size: 13px;
-  color: #5b6475;
+  color: #5B6475;
 }
 
 /* =====================================================================
@@ -123,7 +123,7 @@ body {
 }
 
 .back-link {
-  color: #5b6475;
+  color: #5B6475;
   text-decoration: none;
   font-size: 15px;
 }
@@ -143,17 +143,17 @@ body {
 
 .chip {
   padding: 8px 14px;
-  border: 1px solid #e3e8f0;
+  border: 1px solid #E3E8F0;
   border-radius: 999px;
-  background: #ffffff;
-  color: #141a26;
+  background: #FFFFFF;
+  color: #141A26;
   font-size: 14px;
 }
 
 .chip-selected {
-  border-color: #2563eb;
-  background: #2563eb;
-  color: #ffffff;
+  border-color: #2563EB;
+  background: #2563EB;
+  color: #FFFFFF;
   font-weight: 700;
 }
 
@@ -162,10 +162,10 @@ body {
   display: block;
   margin-bottom: 10px;
   padding: 16px;
-  border: 1px solid #e3e8f0;
+  border: 1px solid #E3E8F0;
   border-radius: 16px;
-  background: #ffffff;
-  color: #141a26;
+  background: #FFFFFF;
+  color: #141A26;
   text-decoration: none;
 }
 
@@ -182,7 +182,7 @@ body {
 }
 
 .club-info {
-  color: #5b6475;
+  color: #5B6475;
   font-size: 14px;
 }
 
@@ -197,9 +197,9 @@ body {
   display: inline-block;
   margin-left: 6px;
   padding: 2px 8px;
-  border: 1px solid #2563eb;
+  border: 1px solid #2563EB;
   border-radius: 999px;
-  color: #2563eb;
+  color: #2563EB;
   font-size: 12px;
   font-weight: 700;
 }
@@ -221,7 +221,7 @@ body {
   width: 100%;
   box-sizing: border-box;
   padding: 12px;
-  border: 1px solid #e3e8f0;
+  border: 1px solid #E3E8F0;
   border-radius: 12px;
   font-size: 16px;
   font-family: inherit;
@@ -241,21 +241,21 @@ body {
 .day-button {
   flex: 1;
   height: 42px;
-  border: 1px solid #e3e8f0;
+  border: 1px solid #E3E8F0;
   border-radius: 10px;
-  background: #ffffff;
+  background: #FFFFFF;
   font-size: 15px;
 }
 
 .day-selected {
-  border-color: #2563eb;
-  background: #2563eb;
-  color: #ffffff;
+  border-color: #2563EB;
+  background: #2563EB;
+  color: #FFFFFF;
   font-weight: 700;
 }
 
 .error {
-  color: #c62828;
+  color: #C62828;
   font-size: 14px;
 }
 
@@ -274,7 +274,7 @@ body {
   display: flex;
   align-items: center;
   padding: 8px 0;
-  border-bottom: 1px solid #f0f2f6;
+  border-bottom: 1px solid #F0F2F6;
   font-size: 15px;
 }
 
@@ -293,16 +293,16 @@ body {
 
 /* 네이버: 네이버가 정한 초록 #03C75A + 흰 글자 */
 .button-naver {
-  border-color: #03c75a;
-  background: #03c75a;
-  color: #ffffff;
+  border-color: #03C75A;
+  background: #03C75A;
+  color: #FFFFFF;
 }
 
 /* 구글: 흰 바탕 + 회색 테두리 + 진한 글자 (구글 안내 모양) */
 .button-google {
   border-color: #747775;
-  background: #ffffff;
-  color: #1f1f1f;
+  background: #FFFFFF;
+  color: #1F1F1F;
 }
 
 /* "지난번 로그인" 작은 표시
@@ -316,8 +316,8 @@ body {
   right: 12px;
   padding: 3px 12px;
   border-radius: 999px;
-  background: #141a26;
-  color: #ffffff;
+  background: #141A26;
+  color: #FFFFFF;
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -333,7 +333,7 @@ body {
 /* 링크 글자 (길면 칸 안에서 옆으로 넘김) */
 .invite-url {
   font-size: 13px;
-  color: #5b6475;
+  color: #5B6475;
 }
 
 /* [링크 복사] [공유하기] 를 한 줄에 반반 */
@@ -356,8 +356,8 @@ body {
   margin: 0 0 10px 0;
   padding: 10px 12px;
   border-radius: 8px;
-  background: #eef3fd;
-  color: #33415c;
+  background: #EEF3FD;
+  color: #33415C;
   font-size: 13px;
   text-align: left;
 }
@@ -370,7 +370,7 @@ body {
 /* 일정이 없을 때 */
 .empty-text {
   margin: 0;
-  color: #5b6475;
+  color: #5B6475;
   font-size: 14px;
 }
 
@@ -392,20 +392,20 @@ body {
 
 .schedule-memo {
   margin-top: 2px;
-  color: #5b6475;
+  color: #5B6475;
   font-size: 14px;
 }
 
 .schedule-by {
   margin-top: 6px;
-  color: #8a93a5;
+  color: #8A93A5;
   font-size: 12px;
 }
 
 /* 회색 작은 표시 (지난 일정) */
 .badge-gray {
-  border-color: #8a93a5;
-  color: #8a93a5;
+  border-color: #8A93A5;
+  color: #8A93A5;
 }
 
 /* "참석 2 / 3명 ▼" — 글자처럼 보이는 버튼 (회색) */
@@ -413,7 +413,7 @@ body {
   padding: 0;
   border: none;
   background: transparent;
-  color: #5b6475;
+  color: #5B6475;
   font-size: 14px;
   font-family: inherit;
   cursor: pointer;
@@ -424,7 +424,7 @@ body {
   margin-top: 6px;
   padding: 8px 10px;
   border-radius: 8px;
-  background: #f4f6fa;
+  background: #F4F6FA;
   font-size: 14px;
 }
 
@@ -444,9 +444,9 @@ body {
 .week-move {
   width: 36px;
   height: 32px;
-  border: 1px solid #e3e8f0;
+  border: 1px solid #E3E8F0;
   border-radius: 8px;
-  background: #ffffff;
+  background: #FFFFFF;
   font-size: 18px;
 }
 
@@ -466,9 +466,9 @@ body {
   flex-direction: column;
   align-items: center;
   padding: 6px 0;
-  border: 1px solid #e3e8f0;
+  border: 1px solid #E3E8F0;
   border-radius: 10px;
-  background: #ffffff;
+  background: #FFFFFF;
   font-family: inherit;
 }
 
@@ -477,9 +477,9 @@ body {
 }
 
 .week-day-selected {
-  border-color: #2563eb;
-  background: #2563eb;
-  color: #ffffff;
+  border-color: #2563EB;
+  background: #2563EB;
+  color: #FFFFFF;
 }
 
 .week-day-name {
@@ -498,12 +498,12 @@ body {
   height: 5px;
   margin-top: 3px;
   border-radius: 50%;
-  background: #2563eb;
+  background: #2563EB;
 }
 
 /* 고른 칸(파랑 바탕)에서는 흰 점 */
 .week-day-selected .week-dot {
-  background: #ffffff;
+  background: #FFFFFF;
 }
 
 /* 점 없는 날도 같은 높이 */
@@ -544,7 +544,7 @@ body {
 }
 
 .invite-toggle-text {
-  color: #2563eb;
+  color: #2563EB;
   font-size: 14px;
 }
 
@@ -591,7 +591,7 @@ body {
   padding: 0;
   border: none;
   background: transparent;
-  color: #8a93a5;
+  color: #8A93A5;
   font-size: 18px;
   cursor: pointer;
 }
@@ -603,16 +603,16 @@ body {
   right: 8px;
   z-index: 1;
   padding: 4px;
-  border: 1px solid #e3e8f0;
+  border: 1px solid #E3E8F0;
   border-radius: 10px;
-  background: #ffffff;
+  background: #FFFFFF;
 }
 
 .card-menu-delete {
   padding: 8px 14px;
   border: none;
   background: transparent;
-  color: #c62828;
+  color: #C62828;
   font-size: 14px;
   font-family: inherit;
   cursor: pointer;
@@ -629,7 +629,7 @@ body {
 /* 참석한 뒤: 위에 얇은 줄 하나 */
 .attend-row-line {
   padding-top: 10px;
-  border-top: 1px solid #f0f2f6;
+  border-top: 1px solid #F0F2F6;
 }
 
 /* [참석하기]가 남는 폭을 다 차지 (기본 .button 의 위 여백 · 높이를 줄 맞춤용으로 바꿈) */
@@ -643,7 +643,7 @@ body {
 /* "✓ 참석했어요" — 남는 폭을 차지해서 인원 · 참석 취소를 오른쪽으로 */
 .attend-done {
   flex: 1;
-  color: #2563eb;
+  color: #2563EB;
   font-size: 14px;
   font-weight: 700;
 }
@@ -653,7 +653,7 @@ body {
   padding: 0;
   border: none;
   background: transparent;
-  color: #5b6475;
+  color: #5B6475;
   font-size: 14px;
   font-family: inherit;
   text-decoration: underline;
@@ -671,7 +671,7 @@ body {
   gap: 10px;
   margin-top: 12px;
   padding-top: 10px;
-  border-top: 1px solid #f0f2f6;
+  border-top: 1px solid #F0F2F6;
 }
 
 .alarm-label {
@@ -681,7 +681,7 @@ body {
 
 .alarm-state {
   width: 32px;
-  color: #5b6475;
+  color: #5B6475;
   font-size: 13px;
 }
 
@@ -693,13 +693,13 @@ body {
   padding: 0;
   border: none;
   border-radius: 13px;
-  background: #c9d0dc;
+  background: #C9D0DC;
   cursor: pointer;
 }
 
 /* 켜짐 = 파랑 */
 .alarm-switch-on {
-  background: #2563eb;
+  background: #2563EB;
 }
 
 /* 흰 동그라미 (꺼짐 = 왼쪽) */
@@ -710,7 +710,7 @@ body {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #ffffff;
+  background: #FFFFFF;
 }
 
 /* 켜짐 = 오른쪽 */
@@ -730,7 +730,7 @@ body {
 
 /* 홈 날짜 칸: 지난 날은 흐린 글자 (누를 수는 있음 — 보기만) */
 .week-day-past {
-  color: #8a93a5;
+  color: #8A93A5;
 }
 
 /* 할 일 카드 (아래 내일 모임 카드와 간격) */
@@ -752,7 +752,7 @@ body {
 }
 
 .task-card-count {
-  color: #5b6475;
+  color: #5B6475;
   font-size: 13px;
 }
 
@@ -761,13 +761,13 @@ body {
   height: 8px;
   margin: 8px 0 4px 0;
   border-radius: 4px;
-  background: #e3e8f0;
+  background: #E3E8F0;
 }
 
 .progress-fill {
   height: 8px;
   border-radius: 4px;
-  background: #2563eb;
+  background: #2563EB;
 }
 
 /* 카드 안 작은 안내 상자 (미래 · 지난 날) */
@@ -780,7 +780,7 @@ body {
 /* 아침 · 점심 · 저녁 · 하루 종일 */
 .slot-label {
   margin-top: 10px;
-  color: #8a93a5;
+  color: #8A93A5;
   font-size: 12px;
 }
 
@@ -798,18 +798,18 @@ body {
   width: 22px;
   height: 22px;
   padding: 0;
-  border: 1.5px solid #8a93a5;
+  border: 1.5px solid #8A93A5;
   border-radius: 6px;
-  background: #ffffff;
-  color: #ffffff;
+  background: #FFFFFF;
+  color: #FFFFFF;
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
 }
 
 .task-check-on {
-  border-color: #2563eb;
-  background: #2563eb;
+  border-color: #2563EB;
+  background: #2563EB;
 }
 
 /* 오늘이 아니면 흐리게 (누를 수 없음) */
@@ -826,7 +826,7 @@ body {
 
 /* 완료 = 줄 긋기 + 회색 */
 .task-title-done {
-  color: #8a93a5;
+  color: #8A93A5;
   text-decoration: line-through;
 }
 
@@ -835,9 +835,9 @@ body {
   flex: 0 1 auto;
   max-width: 130px;
   padding: 1px 8px;
-  border: 1px solid #b3bac7;
+  border: 1px solid #B3BAC7;
   border-radius: 999px;
-  color: #5b6475;
+  color: #5B6475;
   font-size: 11px;
   white-space: nowrap;
   overflow: hidden;
@@ -850,7 +850,7 @@ body {
   padding: 0;
   border: none;
   background: transparent;
-  color: #8a93a5;
+  color: #8A93A5;
   font-size: 12px;
   font-family: inherit;
   cursor: pointer;
@@ -860,7 +860,7 @@ body {
 .tomorrow-item {
   display: block;
   margin-top: 6px;
-  color: #33415c;
+  color: #33415C;
   font-size: 14px;
   text-decoration: none;
 }
@@ -907,7 +907,7 @@ body {
 }
 
 .push-toggle-text {
-  color: #2563eb;
+  color: #2563EB;
   font-size: 14px;
 }
 
@@ -930,8 +930,8 @@ body {
   box-sizing: border-box;
   padding: 12px 16px;
   border-radius: 12px;
-  background: #1f2937;
-  color: #ffffff;
+  background: #1F2937;
+  color: #FFFFFF;
   font-size: 14px;
 }
 
@@ -948,7 +948,7 @@ body {
   padding: 0;
   border: none;
   background: transparent;
-  color: #93c5fd;
+  color: #93C5FD;
   font-size: 14px;
   font-weight: 700;
   font-family: inherit;
@@ -958,7 +958,7 @@ body {
 /* 제목 줄 오른쪽 "홈" */
 .home-link {
   margin-left: auto;
-  color: #2563eb;
+  color: #2563EB;
   font-size: 14px;
   text-decoration: none;
 }
@@ -980,15 +980,15 @@ body {
   bottom: 0;
   display: flex;
   justify-content: center;
-  border-top: 1px solid #e3e8f0;
-  background: #ffffff;
+  border-top: 1px solid #E3E8F0;
+  background: #FFFFFF;
 }
 
 .tab-item {
   flex: 1;
   max-width: 140px;
   padding: 14px 0;
-  color: #5b6475;
+  color: #5B6475;
   font-size: 15px;
   text-align: center;
   text-decoration: none;
@@ -996,7 +996,7 @@ body {
 
 /* 지금 보고 있는 탭 */
 .tab-item-on {
-  color: #2563eb;
+  color: #2563EB;
   font-weight: 700;
 }
 
@@ -1020,7 +1020,7 @@ body {
 .record-link {
   display: inline-block;
   margin-top: 6px;
-  color: #2563eb;
+  color: #2563EB;
   font-size: 14px;
   text-decoration: none;
 }
@@ -1028,7 +1028,7 @@ body {
 /* 돌아보기 화면 맨 위 "오늘 12/27(일) · 할 일 2 / 3 완료" */
 .review-date {
   margin: 0 0 12px 0;
-  color: #5b6475;
+  color: #5B6475;
   font-size: 14px;
 }
 
@@ -1041,19 +1041,19 @@ body {
 .mood-button {
   flex: 1;
   padding: 10px 0;
-  border: 1px solid #e3e8f0;
+  border: 1px solid #E3E8F0;
   border-radius: 10px;
-  background: #ffffff;
-  color: #141a26;
+  background: #FFFFFF;
+  color: #141A26;
   font-size: 14px;
   font-family: inherit;
 }
 
 /* 고른 기분 */
 .mood-button-on {
-  border-color: #2563eb;
-  background: #2563eb;
-  color: #ffffff;
+  border-color: #2563EB;
+  background: #2563EB;
+  color: #FFFFFF;
   font-weight: 700;
 }
 
@@ -1073,7 +1073,7 @@ body {
 .memo-count {
   display: block;
   margin-top: 4px;
-  color: #8a93a5;
+  color: #8A93A5;
   font-size: 12px;
   text-align: right;
 }
@@ -1097,9 +1097,9 @@ body {
   flex: 1;
   padding: 8px 4px;
   border-radius: 10px;
-  background: #ffffff;
-  border: 1px solid #e3e8f0;
-  color: #5b6475;
+  background: #FFFFFF;
+  border: 1px solid #E3E8F0;
+  color: #5B6475;
   font-size: 12px;
   text-align: center;
 }
@@ -1108,7 +1108,7 @@ body {
 .record-summary-item b {
   display: block;
   margin-top: 2px;
-  color: #141a26;
+  color: #141A26;
   font-size: 18px;
 }
 
@@ -1121,7 +1121,7 @@ body {
 
 /* 월 ~ 일 */
 .calendar-head {
-  color: #8a93a5;
+  color: #8A93A5;
   font-size: 12px;
   text-align: center;
 }
@@ -1132,10 +1132,10 @@ body {
   flex-direction: column;
   align-items: center;
   padding: 4px 0;
-  border: 1px solid #e3e8f0;
+  border: 1px solid #E3E8F0;
   border-radius: 8px;
-  background: #ffffff;
-  color: #141a26;
+  background: #FFFFFF;
+  color: #141A26;
   font-family: inherit;
 }
 
@@ -1146,14 +1146,14 @@ body {
 
 /* 오늘 (고르지 않았을 때) */
 .calendar-day-today {
-  border-color: #2563eb;
+  border-color: #2563EB;
 }
 
 /* 고른 날 */
 .calendar-day-selected {
-  border-color: #2563eb;
-  background: #2563eb;
-  color: #ffffff;
+  border-color: #2563EB;
+  background: #2563EB;
+  color: #FFFFFF;
 }
 
 .calendar-number {
@@ -1169,7 +1169,7 @@ body {
 
 /* 고른 칸(파랑 바탕)의 돌아보기 점은 흰색 — .week-dot 을 같이 씀 */
 .calendar-day-selected .week-dot {
-  background: #ffffff;
+  background: #FFFFFF;
 }
 
 .calendar-day-selected .week-dot-empty {
@@ -1198,9 +1198,9 @@ body {
 .record-summary-box {
   margin: 8px 0 12px 0;
   padding: 8px;
-  border: 1px solid #e3e8f0;
+  border: 1px solid #E3E8F0;
   border-radius: 12px;
-  background: #ffffff;
+  background: #FFFFFF;
 }
 
 /* 상자 안에서는 칸마다 테두리 없이 */
@@ -1217,8 +1217,8 @@ body {
 .record-mood {
   margin: 8px 0 0 0;
   padding-top: 8px;
-  border-top: 1px solid #e3e8f0;
-  color: #33415c;
+  border-top: 1px solid #E3E8F0;
+  color: #33415C;
   font-size: 13px;
   text-align: center;
 }
@@ -1226,7 +1226,7 @@ body {
 /* 달력 아래 오른쪽 범례 "% 완료율 · ● 돌아보기 · 개 미리 적은 할 일" */
 .calendar-legend {
   margin: 6px 0 0 0;
-  color: #8a93a5;
+  color: #8A93A5;
   font-size: 12px;
   text-align: right;
 }
@@ -1267,7 +1267,7 @@ body {
 .push-guide-step {
   position: relative;
   padding: 8px 0 8px 32px;
-  border-top: 1px solid #f0f2f6;
+  border-top: 1px solid #F0F2F6;
   font-size: 14px;
   counter-increment: guide;
 }
@@ -1280,11 +1280,22 @@ body {
   top: 7px;
   width: 22px;
   height: 22px;
-  border: 1px solid #2563eb;
+  border: 1px solid #2563EB;
   border-radius: 50%;
-  color: #2563eb;
+  color: #2563EB;
   font-size: 12px;
   font-weight: 700;
   line-height: 22px;
   text-align: center;
+}
+
+/* [추가]2026.12.28권성애 19번 모임 상세 맨 아래 [모임 나가기] — 가운데 작은 글자, 빨간색으로 조심 표시 */
+.leave-row {
+  text-align: center;
+  margin: 16px 0 8px;
+}
+
+.leave-button {
+  font-size: 13px;
+  color: #C0392B;
 }

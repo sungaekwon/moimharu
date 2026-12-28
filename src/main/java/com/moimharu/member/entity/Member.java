@@ -46,6 +46,10 @@ public class Member {
     @Column(name = "schedule_cancel_alarm_on", nullable = false)
     private boolean scheduleCancelAlarmOn;
 
+    // [추가]2026.12.28권성애 19번 모임 나감 알림 받기 (내가 모임장인 모임에서 누가 나가면) — 기본 켜짐
+    @Column(name = "club_leave_alarm_on", nullable = false)
+    private boolean clubLeaveAlarmOn;
+
     // 하루 돌아보기 알림 받기 — 기본 켜짐
     @Column(name = "review_alarm_on", nullable = false)
     private boolean reviewAlarmOn;
@@ -70,6 +74,8 @@ public class Member {
         member.newScheduleAlarmOn = true;
         member.attendAlarmOn = true;
         member.scheduleCancelAlarmOn = true;
+        // [추가]2026.12.28권성애 19번
+        member.clubLeaveAlarmOn = true;
         member.reviewAlarmOn = true;
         member.reviewAlarmTime = LocalTime.of(22, 0);
         member.createdAt = LocalDateTime.now();
@@ -82,11 +88,13 @@ public class Member {
     }
 
     // [추가]2026.12.27권성애 14번 화면 12 내 정보 — 알림 설정 저장 (스위치 4개 + 돌아보기 시간)
+    // [추가]2026.12.28권성애 19번 clubLeaveAlarmOn 인자 추가 (일정 취소 다음 자리)
     public void changeAlarm(boolean newScheduleAlarmOn, boolean attendAlarmOn, boolean scheduleCancelAlarmOn,
-                            boolean reviewAlarmOn, LocalTime reviewAlarmTime) {
+                            boolean clubLeaveAlarmOn, boolean reviewAlarmOn, LocalTime reviewAlarmTime) {
         this.newScheduleAlarmOn = newScheduleAlarmOn;
         this.attendAlarmOn = attendAlarmOn;
         this.scheduleCancelAlarmOn = scheduleCancelAlarmOn;
+        this.clubLeaveAlarmOn = clubLeaveAlarmOn;
         this.reviewAlarmOn = reviewAlarmOn;
         this.reviewAlarmTime = reviewAlarmTime;
     }

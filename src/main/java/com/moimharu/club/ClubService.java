@@ -1,6 +1,8 @@
 package com.moimharu.club;
 
 import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -15,9 +17,12 @@ import com.moimharu.club.entity.ClubMember;
 import com.moimharu.club.entity.ClubRegularDay;
 import com.moimharu.club.entity.ClubRole;
 import com.moimharu.club.entity.ClubType;
+import com.moimharu.club.event.ClubLeftEvent;
 import com.moimharu.member.MemberRepository;
 import com.moimharu.member.entity.Member;
+import com.moimharu.schedule.AttendanceRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -35,6 +40,9 @@ public class ClubService {
     private final ClubRegularDayRepository clubRegularDayRepository;
     private final MemberRepository memberRepository;
     private final InviteCodeGenerator inviteCodeGenerator;
+    // [추가]2026.12.28권성애 19번 모임 나가기 — 오늘 이후 참석 지우기 · 모임장 알림 이벤트
+    private final AttendanceRepository attendanceRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     // 04 — 내가 속한 모임 목록 (type 이 null 이면 전체)
     @Transactional(readOnly = true)
@@ -154,6 +162,28 @@ public class ClubService {
         // 트랜잭션 안이라 save 없이도 끝날 때 UPDATE 됨 (변경 감지)
         club.changeInviteCode(inviteCodeGenerator.generate());
         return club.getInviteCode();
+    }
+
+    // [추가]2026.12.28권성애 19번 모임 나가기 — 모임 있는지(404) → 모임장이면 못 나감(400) → 멤버인지(404)
+    //   → 오늘 이후 일정의 내 참석 지우기 → 내 멤버 줄 지우기 (이 모임 알림 설정도 같이 사라짐) → 모임장 알림 이벤트
+    //   한 트랜잭션: 하나라도 실패하면 전부 취소. 알림은 커밋된 뒤 알림 스레드에서 (나가기 응답을 기다리게 하지 않음)
+    //   다시 들어오려면 초대 링크로 다시 가입
+    @Transactional
+    public void leaveClub(Long memberId, Long clubId) {
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "모임이 없어요"));
+        if (club.getLeaderId().equals(memberId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "모임장은 나갈 수 없어요");
+        }
+        ClubMember clubMember = clubMemberRepository.findByClubIdAndMemberId(clubId, memberId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "이미 이 모임의 멤버가 아니에요"));
+
+        attendanceRepository.deleteFutureByClubIdAndMemberId(clubId, memberId, LocalDate.now(ZoneId.of("Asia/Seoul")));
+        clubMemberRepository.delete(clubMember);
+
+        // 닉네임은 지금 넣어 둠 (알림 스레드는 커밋 뒤에 돌아서 그때 다시 찾지 않아도 되게)
+        String nickname = memberRepository.findById(memberId).map(Member::getNickname).orElse("멤버");
+        eventPublisher.publishEvent(new ClubLeftEvent(clubId, club.getLeaderId(), memberId, nickname));
     }
 
     // 정기 요일을 월 → 일 순서로

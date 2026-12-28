@@ -40,6 +40,8 @@ public class MemberService {
                 member.isNewScheduleAlarmOn(),
                 member.isAttendAlarmOn(),
                 member.isScheduleCancelAlarmOn(),
+                // [추가]2026.12.28권성애 19번
+                member.isClubLeaveAlarmOn(),
                 member.isReviewAlarmOn(),
                 member.getReviewAlarmTime(),
                 // [추가]2026.12.27권성애 연결된 로그인 방법
@@ -57,8 +59,9 @@ public class MemberService {
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "회원 정보가 없어요"));
         // 트랜잭션 안이라 변경 감지로 UPDATE
+        // [추가]2026.12.28권성애 19번 clubLeaveAlarmOn 추가
         member.changeAlarm(request.newScheduleAlarmOn(), request.attendAlarmOn(), request.scheduleCancelAlarmOn(),
-                request.reviewAlarmOn(), request.reviewAlarmTime());
+                request.clubLeaveAlarmOn(), request.reviewAlarmOn(), request.reviewAlarmTime());
     }
 
     // [추가]2026.12.25권성애 findOrCreateByKakao → findOrCreateBySocial (카카오 · 구글 · 네이버 공통)

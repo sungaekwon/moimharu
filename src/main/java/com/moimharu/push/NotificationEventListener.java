@@ -1,5 +1,6 @@
 package com.moimharu.push;
 
+import com.moimharu.club.event.ClubLeftEvent;
 import com.moimharu.schedule.event.AttendanceCreatedEvent;
 import com.moimharu.schedule.event.ScheduleCanceledEvent;
 import com.moimharu.schedule.event.ScheduleCreatedEvent;
@@ -52,6 +53,17 @@ public class NotificationEventListener {
             notificationService.notifyScheduleCancel(event);
         } catch (Exception e) {
             log.warn("일정 취소 알림 실패 scheduleId={}", event.scheduleId(), e);
+        }
+    }
+
+    // [추가]2026.12.28권성애 19번 ClubLeftEvent 타입 → 모임 나감 알림 (모임장에게)
+    @Async("notificationExecutor")
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onClubLeft(ClubLeftEvent event) {
+        try {
+            notificationService.notifyClubLeave(event);
+        } catch (Exception e) {
+            log.warn("모임 나감 알림 실패 clubId={} leaverId={}", event.clubId(), event.leaverId(), e);
         }
     }
 }
