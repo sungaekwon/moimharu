@@ -35,6 +35,9 @@ public class RequestIdFilter extends OncePerRequestFilter {
 
     private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
+    // [추가]2026.12.28권성애 — 이 시간(ms) 이상 걸린 요청은 "느린 요청"으로 로그에 남김
+    private static final long SLOW_REQUEST_MS = 1000;
+
     private final MemberRepository memberRepository;
 
     // 회원 번호 → last_seen_at 을 마지막으로 적은 날 (앱을 다시 시작하면 비어서 그날 한 번 더 적음 — 괜찮음)
@@ -46,7 +49,12 @@ public class RequestIdFilter extends OncePerRequestFilter {
         // ① UUID 앞 8글자면 하루 요청 수로는 충분히 안 겹침
         String requestId = UUID.randomUUID().toString().substring(0, 8);
         MDC.put("req", requestId);
+
         resp.setHeader("X-Request-Id", requestId);
+
+        // [추가]2026.12.28권성애 — 요청 시작 시각 (걸린 시간 계산용)
+        long start = System.currentTimeMillis();
+
         try {
             // ② /api 요청만 (화면 파일 · 아이콘 요청은 셀 필요 없음)
             if (req.getRequestURI().startsWith("/api/")) {
@@ -55,6 +63,17 @@ public class RequestIdFilter extends OncePerRequestFilter {
             chain.doFilter(req, resp);
         } finally {
             // 스레드는 다음 요청에 다시 쓰이므로 꼭 지움 (안 지우면 다른 요청 로그에 번호가 남음)
+
+            // [추가]2026.12.28권성애 — 문제 있는 /api 요청만 한 줄 (느림: 1초 이상 · 거절/실패: 상태 400 이상)
+            // 정상 요청은 안 남겨서 로그가 짧게 유지됨 · MDC 를 지우기 전에 찍어야 [req=번호]가 붙음
+            if (req.getRequestURI().startsWith("/api/")) {
+                long ms = System.currentTimeMillis() - start;
+                int status = resp.getStatus();
+                if (ms >= SLOW_REQUEST_MS || status >= 400) {
+                    log.info("요청 {} {} {} {}ms", req.getMethod(), req.getRequestURI(), status, ms);
+                }
+            }
+
             MDC.remove("req");
         }
     }
