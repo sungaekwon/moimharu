@@ -36,7 +36,6 @@ WORKDIR /workspace
 COPY gradlew settings.gradle build.gradle ./
 COPY gradle gradle
 RUN sed -i 's/\r$//' gradlew && chmod +x gradlew
-# RUN ./gradlew dependencies --no-daemon -q
 # [추가]2026.12.26권성애 dependencies(목록만) → downloadDependencies(jar 까지) — build.gradle 이 안 바뀌면 이 층은 캐시
 RUN ./gradlew downloadDependencies --no-daemon -q
 
@@ -55,6 +54,9 @@ ENV TZ=Asia/Seoul
 
 # root 가 아닌 사용자로 실행
 RUN useradd -r -s /usr/sbin/nologin spring
+# [추가]2026.12.28권성애 17번 로그 폴더 — spring 사용자가 쓸 수 있게 미리 만들고 주인을 바꿈
+#   (도커 이름 붙은 볼륨은 처음 만들 때 이 폴더의 주인 · 내용을 그대로 복사)
+RUN mkdir -p /app/logs && chown spring:spring /app/logs
 COPY --from=build /workspace/build/libs/*.jar app.jar
 USER spring
 

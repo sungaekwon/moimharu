@@ -29,6 +29,9 @@ public class PushSubscriptionService {
     //   ConcurrentHashMap = 여러 요청 스레드가 동시에 읽고 써도 안전한 Map
     private final Map<Long, LocalDateTime> lastTestPushAt = new ConcurrentHashMap<>();
 
+    // [추가]2026.12.28권성애 시험 알림 보관 시간 10분 — 기기가 꺼져 있다가 다음 날 시험 알림이 오면 헷갈려서
+    private static final int TEST_TTL_SECONDS = 600;
+
     // endpoint 가 이미 있으면 키만 바꾸고, 없으면 새로 저장
     // [추가]2026.12.25권성애 로그인한 회원 번호(memberId)를 같이 저장 (임시 빈칸 끝)
     @Transactional
@@ -72,7 +75,8 @@ public class PushSubscriptionService {
         List<PushSubscription> subscriptions = pushSubscriptionRepository.findAllByMemberId(memberId);
         int successCount = 0;
         for (PushSubscription subscription : subscriptions) {
-            int status = pushSender.send(subscription, payload);
+            // [추가]2026.12.28권성애 보관 시간 같이 넘김
+            int status = pushSender.send(subscription, payload, TEST_TTL_SECONDS);
             if (status == 404 || status == 410) {
                 // 사용자가 알림을 끄거나 브라우저 데이터를 지움 → 죽은 주소라 삭제
                 pushSubscriptionRepository.delete(subscription);

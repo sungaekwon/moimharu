@@ -57,6 +57,10 @@ public class Member {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    // [추가]2026.12.28권성애 17번 마지막으로 앱을 쓴 시각 (하루 첫 요청 때만 갱신) — "오늘 쓴 사람" 세기
+    @Column(name = "last_seen_at")
+    private LocalDateTime lastSeenAt;
+
     // 처음 로그인할 때 회원 만들기 (알림은 기본값으로)
     // [추가]2026.12.25권성애 kakaoId 를 받지 않음 (로그인 방법은 MemberLogin 에 따로 저장)
     public static Member create(String nickname) {
@@ -70,6 +74,11 @@ public class Member {
         member.reviewAlarmTime = LocalTime.of(22, 0);
         member.createdAt = LocalDateTime.now();
         return member;
+    }
+
+    // [추가]2026.12.28권성애 17번 오늘 처음 쓴 시각 적기 (RequestIdFilter 가 하루 한 번 부름)
+    public void touchLastSeen() {
+        this.lastSeenAt = LocalDateTime.now();
     }
 
     // [추가]2026.12.27권성애 14번 화면 12 내 정보 — 알림 설정 저장 (스위치 4개 + 돌아보기 시간)

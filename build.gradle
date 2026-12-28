@@ -45,6 +45,8 @@ dependencies {
     runtimeOnly 'com.mysql:mysql-connector-j'
     // 요청 값 검사 (@NotBlank 등)
     implementation 'org.springframework.boot:spring-boot-starter-validation'
+    // [추가]2026.12.28권성애 17번 앱 상태 확인(/actuator/health) · 로그 개수 지표(logback.events)
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
     // 웹 푸시 발송 (VAPID 서명 + 메시지 암호화)
     implementation 'nl.martijndwars:web-push:5.1.1'
@@ -71,7 +73,6 @@ tasks.named('test') {
 tasks.named('jar') {
     enabled = false
 }
-
 
 // [추가]2026.12.26권성애 라이브러리 jar 만 미리 받는 작업 (Dockerfile 2단에서 사용)
 //   ./gradlew dependencies 는 목록(pom)만 확인하고 jar 는 거의 안 받음 → 코드를 바꿀 때마다 bootJar 에서 jar 를 새로 받음

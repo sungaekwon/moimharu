@@ -48,6 +48,11 @@ public class NotificationService {
     private final NotificationLogRepository notificationLogRepository;
     private final PushSender pushSender;
 
+    // [추가]2026.12.28권성애 알림 보관 시간(초) — 기기가 꺼져 있으면 이 시간 안에 켜질 때만 받음
+    //   돌아보기 알림 2시간 (밤 알림이 다음 날 아침에 오지 않게), 새 일정 · 참석 · 일정 취소 1일
+    private static final int REVIEW_TTL_SECONDS = 7200;
+    private static final int DEFAULT_TTL_SECONDS = 86400;
+
     // 새 일정 — 만든 사람을 뺀 멤버 중 (이 모임 알림 켬 + 새 일정 알림 켬)
     //   예) [아침산책] 새 일정 / 권성애님이 12/28(월) 오전 7:00 일정을 만들었어요 · 가야공원 정문 앞
     public void notifyNewSchedule(ScheduleCreatedEvent event) {
@@ -133,6 +138,8 @@ public class NotificationService {
 
     // 받는 사람마다: 이미 보냈으면 건너뜀 → 기록(READY) → 그 사람 기기 모두에 발송 → SENT / FAILED
     private void sendAll(List<Long> receiverIds, NotificationType type, String targetKey, String payload) {
+        // [추가]2026.12.28권성애 종류에 맞는 보관 시간
+        int ttlSeconds = type == NotificationType.REVIEW_REMINDER ? REVIEW_TTL_SECONDS : DEFAULT_TTL_SECONDS;
         for (Long receiverId : receiverIds) {
             if (notificationLogRepository.existsByMemberIdAndNotificationTypeAndTargetKey(receiverId, type, targetKey)) {
                 continue;
@@ -156,7 +163,8 @@ public class NotificationService {
             int successCount = 0;
             String failReason = null;
             for (PushSubscription subscription : subscriptions) {
-                int status = pushSender.send(subscription, payload);
+                // [추가]2026.12.28권성애 보관 시간 같이 넘김
+                int status = pushSender.send(subscription, payload, ttlSeconds);
                 if (status >= 200 && status < 300) {
                     successCount++;
                 } else {

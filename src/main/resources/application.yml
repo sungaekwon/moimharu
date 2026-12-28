@@ -82,3 +82,15 @@ server:
 push:
   vapid:
     subject: mailto:kwonsungae88@gmail.com
+
+# [추가]2026.12.28권성애 17번 Actuator — 밖에는 health 하나만 (UptimeRobot 이 5분마다 확인)
+#   /actuator/health → {"status":"UP"} (DB 연결까지 확인, 자세한 내용은 안 보여 줌)
+#   metrics 등 나머지는 웹으로 열지 않음 → nginx 에서 따로 막을 필요 없음
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  =====================================================================
+  logback-spring.xml : 로그를 어디에 · 어떤 모양으로 남길지
+  [추가]2026.12.28권성애 17번
+    ① 화면(콘솔)    : 지금처럼 docker logs · VS Code Debug Console 에 보임
+    ② moimharu.log  : 모든 로그 (INFO 이상) — 날짜별 파일, 14일 보관, 한 파일 20MB 넘으면 나눔
+    ③ moimharu-error.log : ERROR 만 — 30일 보관 (장애를 찾을 때 이 파일부터)
+    줄마다 [req=a1b2c3] = 요청 번호 (RequestIdFilter) → grep "req=a1b2c3" 로 요청 하나를 처음부터 끝까지
+    폴더: 내 PC = 프로젝트 폴더의 logs/ (깃 제외) · 서버 = /app/logs (도커 볼륨 moimharu-logs)
+  =====================================================================
+-->
+<configuration>
+
+    <!-- 로그 폴더: 서버(prod)는 /app/logs, 그 밖(local)은 logs -->
+    <springProfile name="prod">
+        <property name="LOG_DIR" value="/app/logs"/>
+    </springProfile>
+    <springProfile name="!prod">
+        <property name="LOG_DIR" value="logs"/>
+    </springProfile>
+
+    <!-- 한 줄 모양: 시각 수준 [스레드] [req=요청번호] 클래스 : 내용 (예외가 있으면 아래 줄에 붙음) -->
+    <property name="LOG_PATTERN"
+              value="%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %5level [%15.15thread] [req=%X{req:-}] %-40.40logger{39} : %msg%n"/>
+
+    <!-- ① 화면 -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- ② 모든 로그 파일 -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/moimharu.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <!-- 지난 날 파일: moimharu.2026-12-28.0.log -->
+            <fileNamePattern>${LOG_DIR}/moimharu.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>20MB</maxFileSize>
+            <maxHistory>14</maxHistory>
+            <!-- 모두 합쳐 300MB 를 넘으면 오래된 것부터 지움 (서버 디스크 보호) -->
+            <totalSizeCap>300MB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- ③ ERROR 만 모으는 파일 -->
+    <appender name="ERROR_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/moimharu-error.log</file>
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>ERROR</level>
+        </filter>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/moimharu-error.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>20MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>100MB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- INFO 이상을 세 곳 모두로 (DEBUG 는 남기지 않음) -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+        <appender-ref ref="ERROR_FILE"/>
+    </root>
+
+</configuration>
