@@ -63,6 +63,13 @@ spring:
     jdbc:
       initialize-schema: never
 
+  # [추가]2026.12.29권성애 20번 의견 보내기 사진 — 파일 5MB · 요청 전체 6MB (글 칸 포함)
+  #   넘으면 스프링이 413 · ImageStorage 가 한 번 더 확인 · nginx 도 client_max_body_size 6m 필요 (bustour nginx.conf)
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
 # [추가]2026.12.24권성애 세션 쿠키 (JSESSIONID)
 # [추가]2026.12.25권성애 세션을 MySQL 로 바꾼 뒤 쿠키 이름은 SESSION (아래 설정은 그대로 적용됨)
 server:
@@ -94,3 +101,7 @@ management:
   endpoint:
     health:
       show-details: never
+
+# [추가]2026.12.29권성애 20번 사진 저장 폴더 — 내 PC = 프로젝트 안 uploads (깃 제외) / 서버 = /app/uploads (도커 볼륨, compose 의 MOIMHARU_UPLOADDIR)
+moimharu:
+  upload-dir: uploads

@@ -13,8 +13,11 @@ import com.moimharu.club.ClubMemberRepository;
 import com.moimharu.club.ClubRepository;
 import com.moimharu.club.entity.Club;
 import com.moimharu.club.event.ClubLeftEvent;
+import com.moimharu.feedback.entity.FeedbackCategory;
+import com.moimharu.feedback.event.FeedbackCreatedEvent;
 import com.moimharu.member.MemberRepository;
 import com.moimharu.member.entity.Member;
+import com.moimharu.member.entity.MemberRole;
 import com.moimharu.push.entity.NotificationLog;
 import com.moimharu.push.entity.NotificationType;
 import com.moimharu.push.entity.PushSubscription;
@@ -131,6 +134,18 @@ public class NotificationService {
         sendAll(receiverIds, NotificationType.CLUB_LEAVE, targetKey,
                 toPayload("[" + club.getName() + "] 모임 나감", event.leaverNickname() + "님이 모임을 나갔어요",
                         "/club/" + club.getClubId()));
+    }
+
+    // [추가]2026.12.29권성애 20번 새 의견 — 운영자(ADMIN) 모두에게 (모임 · 알림 스위치와 상관없이)
+    //   예) [의견] 오류 · 네이버 로그인 뒤 흰 화면 → 누르면 운영 탭(/admin)
+    public void notifyFeedback(FeedbackCreatedEvent event) {
+        List<Long> adminIds = memberRepository.findAllByRole(MemberRole.ADMIN).stream()
+                .map(Member::getMemberId)
+                .toList();
+        String label = event.category() == FeedbackCategory.ERROR ? "오류"
+                : event.category() == FeedbackCategory.INCONVENIENCE ? "불편" : "제안";
+        sendAll(adminIds, NotificationType.FEEDBACK_NEW, String.valueOf(event.feedbackId()),
+                toPayload("[의견] " + label, event.contentHead(), "/admin"));
     }
 
     // [추가]2026.12.27권성애 14번 돌아보기 알림 — 한 사람에게, 하루 한 번 (target_key = 날짜, 유니크라 다시 돌아도 안 겹침)

@@ -4,6 +4,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 import com.moimharu.member.entity.LoginProvider;
+import com.moimharu.member.entity.MemberRole;
 
 // [추가]2026.12.24권성애 — GET /api/member/me 응답 (로그인한 내 정보)
 //   예) {"memberId":1,"nickname":"성애","clubAlarmOn":true,"reviewAlarmOn":true,"reviewAlarmTime":"22:00:00"}
@@ -11,6 +12,8 @@ import com.moimharu.member.entity.LoginProvider;
 public record MemberResponse(
         Long memberId,
         String nickname,
+        // [추가]2026.12.29권성애 20번 USER / ADMIN — 화면이 ADMIN 이면 운영 탭을 보여 줌 (서버도 /api/admin/** 를 따로 막음)
+        MemberRole role,
         boolean newScheduleAlarmOn,
         boolean attendAlarmOn,
         boolean scheduleCancelAlarmOn,

@@ -1,6 +1,9 @@
 package com.moimharu.global.config;
 
+import com.moimharu.member.MemberPrincipal;
+import com.moimharu.member.MemberRepository;
 import com.moimharu.member.SocialOAuth2UserService;
+import com.moimharu.member.entity.MemberRole;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -8,7 +11,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
@@ -24,6 +29,8 @@ public class SecurityConfig {
 
     // [추가]2026.12.25권성애 KakaoOAuth2UserService → SocialOAuth2UserService (카카오 · 구글 · 네이버)
     private final SocialOAuth2UserService socialOAuth2UserService;
+    // [추가]2026.12.29권성애 20번 운영자 확인용
+    private final MemberRepository memberRepository;
 
     // [추가]2026.12.24권성애 로그인 뒤 돌아갈 화면 주소
     //   내 PC = http://localhost:5173/ (리액트 개발 서버) / 서버 = / (application-local.yml 에만 적고, 없으면 /)
@@ -42,6 +49,10 @@ public class SecurityConfig {
                 .requestMatchers("/api/push/public-key").permitAll()
                 // [추가]2026.12.25권성애 06-2 초대 화면 정보는 로그인 전에도 (GET 만, 가입 POST 는 로그인 필요)
                 .requestMatchers(HttpMethod.GET, "/api/invite/*").permitAll()
+                // [추가]2026.12.29권성애 20번 운영 탭 API 는 운영자(member.role = ADMIN)만 — 아니면 403
+                //   세션에 든 로그인 정보(MemberPrincipal)는 바꾸지 않고 요청마다 DB 의 role 을 봄
+                //   → 배포 뒤 다시 로그인할 필요 없음 · DB 에서 ADMIN 으로 바꾸면 바로 적용
+                .requestMatchers("/api/admin/**").access((authentication, context) -> new AuthorizationDecision(isAdmin(authentication.get())))
                 // 나머지 API 는 로그인한 사람만
                 .requestMatchers("/api/**").authenticated()
                 // 리액트 화면 · 정적 파일 · 카카오 로그인 시작/돌아오는 주소
@@ -71,5 +82,15 @@ public class SecurityConfig {
                 .logoutSuccessHandler((req, resp, authentication) -> resp.setStatus(HttpServletResponse.SC_NO_CONTENT)));
 
         return http.build();
+    }
+
+    // [추가]2026.12.29권성애 20번 로그인했고 + DB 에서 그 회원의 role 이 ADMIN 인지 (운영 탭 요청 때만 한 번 조회)
+    private boolean isAdmin(Authentication authentication) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof MemberPrincipal principal)) {
+            return false;
+        }
+        return memberRepository.findById(principal.getMemberId())
+                .map(member -> member.getRole() == MemberRole.ADMIN)
+                .orElse(false);
     }
 }

@@ -1,6 +1,7 @@
 package com.moimharu.push;
 
 import com.moimharu.club.event.ClubLeftEvent;
+import com.moimharu.feedback.event.FeedbackCreatedEvent;
 import com.moimharu.schedule.event.AttendanceCreatedEvent;
 import com.moimharu.schedule.event.ScheduleCanceledEvent;
 import com.moimharu.schedule.event.ScheduleCreatedEvent;
@@ -64,6 +65,17 @@ public class NotificationEventListener {
             notificationService.notifyClubLeave(event);
         } catch (Exception e) {
             log.warn("모임 나감 알림 실패 clubId={} leaverId={}", event.clubId(), event.leaverId(), e);
+        }
+    }
+
+    // [추가]2026.12.29권성애 20번 FeedbackCreatedEvent 타입 → 새 의견 알림 (운영자에게)
+    @Async("notificationExecutor")
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onFeedbackCreated(FeedbackCreatedEvent event) {
+        try {
+            notificationService.notifyFeedback(event);
+        } catch (Exception e) {
+            log.warn("새 의견 알림 실패 feedbackId={}", event.feedbackId(), e);
         }
     }
 }

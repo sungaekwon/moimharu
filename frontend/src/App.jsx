@@ -31,6 +31,12 @@ import ReviewPage from './pages/ReviewPage.jsx'
 import RecordPage from './pages/RecordPage.jsx'
 // [추가]2026.12.27권성애 14번 화면 12 내 정보
 import MyPage from './pages/MyPage.jsx'
+// [추가]2026.12.29권성애 20번 의견 보내기 · 운영 탭 · 회원 정보 통로
+import FeedbackPage from './pages/FeedbackPage.jsx'
+import AdminPage from './pages/AdminPage.jsx'
+// [추가]2026.12.29권성애 20-② 운영 탭 의견 자세히
+import AdminFeedbackPage from './pages/AdminFeedbackPage.jsx'
+import { MemberContext } from './MemberContext.js'
 // [추가]2026.12.25권성애 10번 08 일정 만들기
 import ScheduleCreatePage from './pages/ScheduleCreatePage.jsx'
 // [추가]2026.12.25권성애 06-2 초대 화면
@@ -251,7 +257,9 @@ export default function App() {
   )
 
   // [추가]2026.12.25권성애 로그인 뒤: 주소에 맞는 화면
+  // [추가]2026.12.29권성애 20번 MemberContext 로 감쌈 → TabBar 가 member.role 을 보고 운영 탭을 보여 줌
   return (
+    <MemberContext.Provider value={member}>
     <Routes>
       {/* [추가]2026.12.26권성애 03 홈 · 09 할 일 추가 */}
       {/* [추가]2026.12.27권성애 홈은 pushCard · onLogout 대신 pushStatus (알림이 켜짐이 아니면 맨 위 한 줄) */}
@@ -262,6 +270,11 @@ export default function App() {
       <Route path="/record" element={<RecordPage />} />
       {/* [추가]2026.12.27권성애 14번 화면 12 내 정보 */}
       <Route path="/me" element={<MyPage pushCard={pushCard} onLogout={handleLogout} />} />
+      {/* [추가]2026.12.29권성애 20번 의견 보내기 · 운영 탭 (운영자가 아니면 홈으로) */}
+      <Route path="/feedback" element={<FeedbackPage />} />
+      <Route path="/admin" element={member.role === 'ADMIN' ? <AdminPage /> : <Navigate to="/" replace />} />
+      {/* [추가]2026.12.29권성애 20-② 의견 자세히 (운영자만) */}
+      <Route path="/admin/feedback/:feedbackId" element={member.role === 'ADMIN' ? <AdminFeedbackPage /> : <Navigate to="/" replace />} />
       <Route path="/club" element={<ClubListPage />} />
       <Route path="/club/new" element={<ClubCreatePage />} />
       <Route path="/club/:clubId" element={<ClubDetailPage />} />
@@ -272,5 +285,6 @@ export default function App() {
       {/* 모르는 주소는 홈으로 */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </MemberContext.Provider>
   )
 }

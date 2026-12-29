@@ -27,3 +27,6 @@ src/main/resources/static/
 *.iml
 .vscode/
 .DS_Store
+
+# [추가]2026.12.29권성애 20번 내 PC 의견 사진 폴더
+uploads/

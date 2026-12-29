@@ -36,6 +36,8 @@ public class MemberService {
         return new MemberResponse(
                 member.getMemberId(),
                 member.getNickname(),
+                // [추가]2026.12.29권성애 20번
+                member.getRole(),
                 // [추가]2026.12.26권성애 알림 종류별 3칸
                 member.isNewScheduleAlarmOn(),
                 member.isAttendAlarmOn(),

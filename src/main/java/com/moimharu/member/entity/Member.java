@@ -5,6 +5,8 @@ import java.time.LocalTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -12,6 +14,8 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 // [추가]2026.12.24권성애 — member 테이블 (카카오 로그인한 사람 한 명당 한 줄)
 // 12/15 설계 그대로: member_id, kakao_id(유니크), nickname, 알림 설정 3개, created_at
@@ -31,6 +35,12 @@ public class Member {
     // 닉네임 (로그인한 곳의 닉네임 · 이름, 다시 로그인할 때 바뀌었으면 맞춤)
     @Column(name = "nickname", nullable = false, length = 50)
     private String nickname;
+
+    // [추가]2026.12.29권성애 20번 역할 USER / ADMIN (운영자는 DB 에서 UPDATE 로만 바꿈, 가입하면 USER)
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "role", nullable = false, length = 10)
+    private MemberRole role;
 
     // [추가]2026.12.26권성애 모임 알림 한 칸(club_alarm_on) → 알림 종류별 3칸 (받고 싶은 알림만, 기본 켜짐)
     //   켜고 끄는 화면은 12 내 정보 단계
@@ -70,6 +80,8 @@ public class Member {
     public static Member create(String nickname) {
         Member member = new Member();
         member.nickname = nickname;
+        // [추가]2026.12.29권성애 20번
+        member.role = MemberRole.USER;
         // [추가]2026.12.26권성애 알림 종류별 3칸 모두 켜짐으로 시작
         member.newScheduleAlarmOn = true;
         member.attendAlarmOn = true;

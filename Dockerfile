@@ -57,6 +57,8 @@ RUN useradd -r -s /usr/sbin/nologin spring
 # [추가]2026.12.28권성애 17번 로그 폴더 — spring 사용자가 쓸 수 있게 미리 만들고 주인을 바꿈
 #   (도커 이름 붙은 볼륨은 처음 만들 때 이 폴더의 주인 · 내용을 그대로 복사)
 RUN mkdir -p /app/logs && chown spring:spring /app/logs
+# [추가]2026.12.29권성애 20번 의견 사진 폴더 (로그 폴더와 같은 방식)
+RUN mkdir -p /app/uploads && chown spring:spring /app/uploads
 COPY --from=build /workspace/build/libs/*.jar app.jar
 USER spring
 

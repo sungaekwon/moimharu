@@ -5,6 +5,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 import com.moimharu.member.entity.Member;
+import com.moimharu.member.entity.MemberRole;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,4 +25,7 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
               AND EXISTS (SELECT s FROM PushSubscription s WHERE s.memberId = m.memberId)
             """)
     List<Member> findReviewAlarmTarget(@Param("time") LocalTime time, @Param("date") LocalDate date);
+
+    // [추가]2026.12.29권성애 20번 운영자들 (새 의견 알림 받을 사람)
+    List<Member> findAllByRole(MemberRole role);
 }

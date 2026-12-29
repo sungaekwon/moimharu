@@ -6,6 +6,7 @@
 //   이 기기 알림 칸(pushCard) · 로그아웃은 홈에서 이리로 옮김
 // =====================================================================
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import TabBar from '../TabBar.jsx'
 
 // 로그인 방법 글자 (서버 LoginProvider 이름 → 화면 글자)
@@ -144,6 +145,15 @@ export default function MyPage({ pushCard, onLogout }) {
 
       {/* 이 기기 알림 칸 (App.jsx 에서 받음 — 홈에서 옮김) */}
       {pushCard}
+
+      {/* [추가]2026.12.29권성애 20번 의견 보내기 (불편 · 오류 · 제안 · 사진 1장) — 베타 뒤에도 계속 */}
+      <Link to="/feedback" className="card card-left task-card feedback-link">
+        <span>
+          <span className="task-card-title">의견 보내기</span>
+          <span className="empty-text feedback-link-sub">불편한 점 · 오류 · 제안 (사진 1장)</span>
+        </span>
+        <span className="feedback-link-arrow">›</span>
+      </Link>
 
       <button className="button button-text" onClick={onLogout}>로그아웃</button>
 
