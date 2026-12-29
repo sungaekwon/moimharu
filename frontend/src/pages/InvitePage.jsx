@@ -7,6 +7,8 @@
 // =====================================================================
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+// [추가]2026.12.29권성애 초대 정보를 못 불러오면 오류 화면
+import ErrorPage, { errorFromResponse, OFFLINE_ERROR } from './ErrorPage.jsx'
 import { typeLabel, daysLabel } from '../clubLabel.js'
 // [추가]2026.12.25권성애 로그인 버튼 3개
 import LoginButtons from '../LoginButtons.jsx'
@@ -18,22 +20,27 @@ export default function InvitePage({ member }) {
   const [club, setClub] = useState(null)
   const [message, setMessage] = useState('불러오는 중…')
   const [busy, setBusy] = useState(false)
+  // [추가]2026.12.29권성애 초대 정보를 못 불러왔을 때 오류 화면 정보
+  const [error, setError] = useState(null)
 
   useEffect(() => {
     async function loadInvite() {
+      // [추가]2026.12.29권성애 글자 한 줄 → 오류 화면 (404 = 링크가 틀림)
+      let resp
       try {
-        const resp = await fetch('/api/invite/' + inviteCode)
-        if (resp.status === 404) {
-          throw new Error('초대 링크가 맞지 않아요. 모임장에게 새 링크를 받아 주세요')
-        }
-        if (!resp.ok) {
-          throw new Error('초대 정보를 불러오지 못했어요 (' + resp.status + ')')
-        }
-        setClub(await resp.json())
-        setMessage('')
-      } catch (e) {
-        setMessage(e.message)
+        resp = await fetch('/api/invite/' + inviteCode)
+      } catch {
+        setError(OFFLINE_ERROR)
+        return
       }
+      if (!resp.ok) {
+        setError(errorFromResponse(resp, {
+          404: { title: '초대 링크가 맞지 않아요', sub: '링크가 바뀌었을 수 있어요. 모임장에게 새 링크를 받아 주세요' },
+        }))
+        return
+      }
+      setClub(await resp.json())
+      setMessage('')
     }
     loadInvite()
   }, [inviteCode])
@@ -59,6 +66,11 @@ export default function InvitePage({ member }) {
       setMessage(e.message)
       setBusy(false)
     }
+  }
+
+  // [추가]2026.12.29권성애 초대 정보를 못 불러왔으면 오류 화면
+  if (error) {
+    return <ErrorPage {...error} />
   }
 
   return (

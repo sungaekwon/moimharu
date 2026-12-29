@@ -37,6 +37,8 @@ import AdminPage from './pages/AdminPage.jsx'
 // [추가]2026.12.29권성애 20-② 운영 탭 의견 자세히
 import AdminFeedbackPage from './pages/AdminFeedbackPage.jsx'
 import { MemberContext } from './MemberContext.js'
+// [추가]2026.12.29권성애 오류 화면 (없는 주소 → 404)
+import ErrorPage from './pages/ErrorPage.jsx'
 // [추가]2026.12.25권성애 10번 08 일정 만들기
 import ScheduleCreatePage from './pages/ScheduleCreatePage.jsx'
 // [추가]2026.12.25권성애 06-2 초대 화면
@@ -283,7 +285,8 @@ export default function App() {
       {/* [추가]2026.12.25권성애 06-2 초대 화면 (로그인한 상태) */}
       <Route path="/invite/:inviteCode" element={<InvitePage member={member} />} />
       {/* 모르는 주소는 홈으로 */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      {/* [추가]2026.12.29권성애 홈으로 조용히 보내던 것 → 404 화면 */}
+      <Route path="*" element={<ErrorPage kind="notFound" />} />
     </Routes>
     </MemberContext.Provider>
   )

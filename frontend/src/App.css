@@ -982,10 +982,9 @@ body {
   justify-content: center;
   border-top: 1px solid #E3E8F0;
   background: #FFFFFF;
-  /* [추가]2026.12.29권성애 PC 에서 본문(.page 420px + 양쪽 여백 20px) 너비에 맞춰 가운데 — 휴대폰은 그대로 꽉 참 */
-  max-width: 460px;
-  margin: 0 auto;
-  box-sizing: border-box;
+  /* [추가]2026.12.29권성애 흰 바탕 · 위 선은 화면 끝까지(이전 모양 그대로), 탭 글자만 본문 너비(460px) 안으로
+     화면이 460px 보다 넓으면 남는 너비의 반씩을 양옆 안쪽 여백으로 — 휴대폰(좁은 화면)은 여백 0 */
+  padding: 0 max(0px, calc((100% - 460px) / 2));
 }
 
 .tab-item {
@@ -1704,4 +1703,51 @@ body {
   .feedback-card:not(.feedback-detail):hover {
     border-color: #2563EB;
   }
+}
+
+/* [추가]2026.12.29권성애 안 맞는 사진 안내 줄 (글 + [사진 없이 보내기]) */
+.feedback-image-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* =====================================================================
+   [추가]2026.12.29권성애 오류 화면 (ErrorPage) — 큰 숫자 · 글 두 줄 · 버튼 · 맨 아래 작은 오류 번호
+   ===================================================================== */
+.error-page {
+  padding-top: 72px;
+}
+
+.error-big {
+  color: #2563EB;
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.error-title {
+  margin: 8px 0 6px 0;
+  font-size: 20px;
+}
+
+.error-sub {
+  margin: 0 0 18px 0;
+  color: #5B6475;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 오류 번호 — 평소엔 눈에 안 띄게 작은 회색, 캡처하면 같이 찍힘 */
+.error-id {
+  margin-top: 28px;
+  color: #8A93A5;
+  font-size: 12px;
+}
+
+.error-id b {
+  color: #3A4252;
+  font-family: monospace;
+  font-weight: 400;
 }

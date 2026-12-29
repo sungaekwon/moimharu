@@ -9,6 +9,8 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import TabBar from '../TabBar.jsx'
 import ImageViewer from '../ImageViewer.jsx'
+// [추가]2026.12.29권성애 못 불러오면 오류 화면
+import ErrorPage, { errorFromResponse, OFFLINE_ERROR } from './ErrorPage.jsx'
 import { FEEDBACK_STATUSES, FEEDBACK_STATUS_LABEL, FEEDBACK_CATEGORY_LABEL, FEEDBACK_SCREEN_LABEL, shortDateTime } from '../feedbackLabel.js'
 
 export default function AdminFeedbackPage() {
@@ -20,12 +22,21 @@ export default function AdminFeedbackPage() {
   const [viewImage, setViewImage] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  // [추가]2026.12.29권성애 못 불러왔을 때 오류 화면 정보
+  const [error, setError] = useState(null)
 
   useEffect(() => {
     async function load() {
-      const resp = await fetch('/api/admin/feedback/' + feedbackId)
+      // [추가]2026.12.29권성애 글자 → 오류 화면
+      let resp
+      try {
+        resp = await fetch('/api/admin/feedback/' + feedbackId)
+      } catch {
+        setError(OFFLINE_ERROR)
+        return
+      }
       if (!resp.ok) {
-        setMessage(resp.status === 404 ? '없는 의견이에요' : '불러오지 못했어요 (' + resp.status + ')')
+        setError(errorFromResponse(resp, { 404: { title: '없는 의견이에요', sub: '번호가 틀렸거나 지워졌어요' } }))
         return
       }
       const data = await resp.json()
@@ -56,6 +67,11 @@ export default function AdminFeedbackPage() {
   }
 
   const imageSrc = '/api/feedback/' + feedbackId + '/image'
+
+  // [추가]2026.12.29권성애 못 불러왔으면 오류 화면
+  if (error) {
+    return <ErrorPage {...error} />
+  }
 
   return (
     <main className="page page-left page-tab">

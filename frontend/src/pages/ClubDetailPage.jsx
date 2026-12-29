@@ -17,6 +17,8 @@
 import { useEffect, useState } from 'react'
 // [추가]2026.12.28권성애 19번 나간 뒤 화면 이동용 useNavigate
 import { Link, useNavigate, useParams } from 'react-router-dom'
+// [추가]2026.12.29권성애 모임을 못 불러오면 오류 화면
+import ErrorPage, { errorFromResponse, OFFLINE_ERROR } from './ErrorPage.jsx'
 import { typeLabel, daysLabel, dateLabel, timeLabel } from '../clubLabel.js'
 // [추가]2026.12.27권성애 아래 탭 바 (제목 줄 오른쪽 "홈" 대신)
 import TabBar from '../TabBar.jsx'
@@ -28,6 +30,8 @@ export default function ClubDetailPage() {
   const navigate = useNavigate()
   const [club, setClub] = useState(null)
   const [message, setMessage] = useState('불러오는 중…')
+  // [추가]2026.12.29권성애 모임을 못 불러왔을 때 오류 화면 정보 (없으면 null)
+  const [error, setError] = useState(null)
   // [추가]2026.12.25권성애 초대 버튼 아래 안내 글자 (복사했어요 등)
   const [inviteMessage, setInviteMessage] = useState('')
   // [추가]2026.12.25권성애 다가오는 일정 목록 · 일정 칸 안내 글자 · 이름을 펼친 일정 번호
@@ -41,22 +45,23 @@ export default function ClubDetailPage() {
 
   useEffect(() => {
     async function loadClub() {
+      // [추가]2026.12.29권성애 글자 한 줄 → 오류 화면 (403 · 404 는 모임에 맞는 글, 그 밖은 "잠깐 문제가 생겼어요" + 오류 번호)
+      let resp
       try {
-        const resp = await fetch('/api/club/' + clubId)
-        if (resp.status === 403) {
-          throw new Error('이 모임의 멤버만 볼 수 있어요')
-        }
-        if (resp.status === 404) {
-          throw new Error('없는 모임이에요')
-        }
-        if (!resp.ok) {
-          throw new Error('모임을 불러오지 못했어요 (' + resp.status + ')')
-        }
-        setClub(await resp.json())
-        setMessage('')
-      } catch (e) {
-        setMessage(e.message)
+        resp = await fetch('/api/club/' + clubId)
+      } catch {
+        setError(OFFLINE_ERROR)
+        return
       }
+      if (!resp.ok) {
+        setError(errorFromResponse(resp, {
+          403: { title: '볼 수 없는 모임이에요', sub: '이 모임의 멤버만 볼 수 있어요. 초대 링크로 들어와 주세요' },
+          404: { title: '없는 모임이에요', sub: '지워졌거나 주소가 바뀌었어요' },
+        }))
+        return
+      }
+      setClub(await resp.json())
+      setMessage('')
     }
     loadClub()
     // [추가]2026.12.25권성애 모임 정보와 같이 일정도 불러오기
@@ -215,6 +220,11 @@ export default function ClubDetailPage() {
     // 화면의 club 안 inviteCode 만 새 값으로
     setClub({ ...club, inviteCode: data.inviteCode })
     setInviteMessage('새 초대 링크를 만들었어요')
+  }
+
+  // [추가]2026.12.29권성애 모임을 못 불러왔으면 화면 전체를 오류 화면으로
+  if (error) {
+    return <ErrorPage {...error} />
   }
 
   return (

@@ -27,6 +27,8 @@ export default function FeedbackPage() {
   // 고른 사진 (File) 과 미리 보기 주소
   const [image, setImage] = useState(null)
   const [preview, setPreview] = useState('')
+  // [추가]2026.12.29권성애 고른 사진이 안 맞을 때(5MB 넘음 · 종류) 글 — 이 글이 있으면 보내기를 막음
+  const [imageError, setImageError] = useState('')
   // [추가]2026.12.29권성애 20-② 내가 보낸 의견: 지금까지 불러온 것 · 다음 쪽 번호 · 더 있나 · 전체 개수
   const [mine, setMine] = useState([])
   const [nextPage, setNextPage] = useState(0)
@@ -63,15 +65,18 @@ export default function FeedbackPage() {
     const file = e.target.files[0]
     e.target.value = ''
     if (!file) return
+    // [추가]2026.12.29권성애 안 맞는 사진 → 앞에 고른 사진도 비우고 imageError 에 글 (보내기 막음)
     if (!IMAGE_TYPES.includes(file.type)) {
-      setMessage('사진(jpg · png · webp)만 올릴 수 있어요')
+      removeImage()
+      setImageError('사진(jpg · png · webp)만 올릴 수 있어요')
       return
     }
     if (file.size > MAX_BYTES) {
-      setMessage('사진은 5MB 까지예요 (' + (file.size / 1024 / 1024).toFixed(1) + 'MB)')
+      removeImage()
+      setImageError('사진이 5MB 를 넘어요 (' + (file.size / 1024 / 1024).toFixed(1) + 'MB) — 다른 사진을 골라 주세요')
       return
     }
-    setMessage('')
+    setImageError('')
     setImage(file)
     setPreview(URL.createObjectURL(file))
   }
@@ -85,6 +90,11 @@ export default function FeedbackPage() {
     e.preventDefault()
     if (!content.trim()) {
       setMessage('내용을 써 주세요')
+      return
+    }
+    // [추가]2026.12.29권성애 안 맞는 사진을 골랐던 상태면 보내지 않음 (사진 없이 몰래 글만 가지 않게)
+    if (imageError) {
+      setMessage('사진을 다시 고르거나, 사진 없이 보내려면 [사진 없이 보내기]를 눌러 주세요')
       return
     }
     setBusy(true)
@@ -161,6 +171,15 @@ export default function FeedbackPage() {
               사진 고르기
               <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImage} hidden />
             </label>
+          )}
+          {/* [추가]2026.12.29권성애 안 맞는 사진 안내 + 사진 없이 보내기 (이 글을 지워야 보내기가 됨) */}
+          {imageError && (
+            <div className="feedback-image-error">
+              <p className="error">{imageError}</p>
+              <button type="button" className="button-text feedback-remove" onClick={() => { setImageError(''); setMessage('') }}>
+                사진 없이 보내기
+              </button>
+            </div>
           )}
         </div>
 
